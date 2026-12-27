@@ -2575,6 +2575,40 @@ function storyPage() {
   $('gchat').innerHTML = G.msgs.length ? G.msgs.slice().reverse().map(m => `<div><b>${m.f}</b><p>${m.m}</p><time>${m.t}</time></div>`).join('') : '<p class="pnote">مفيش رسايل لسه</p>'; G.chatN = 0; $('stories').onclick = e => { const b = e.target.closest('[data-st]'); if (b) { G.sact = b.dataset.st; AU.ui(); setQuestUI(); storyPage(); } };
 }
 
+/* After a few minutes of play the in-game phone rings once with a message from the maker of the game and links to his accounts. While it is open G.phone is 6. */
+const FOL = { t: 0, calm: 0, at: 240, done: false, el: null, t0: 0 };
+const FOL_CSS = `#fol{position:fixed;inset:0;z-index:28;pointer-events:none;font-family:Cairo,sans-serif;direction:rtl}
+#fol *{box-sizing:border-box}
+#fol .p{position:absolute;left:26px;bottom:-14px;width:308px;background:#0c0d11;border-radius:38px 38px 0 0;padding:11px 11px 0;box-shadow:0 20px 70px rgba(0,0,0,.6),inset 0 0 0 2px #3a3d46;pointer-events:auto;transition:transform .42s cubic-bezier(.2,.9,.25,1);animation:folin .5s cubic-bezier(.2,.9,.25,1)}
+@keyframes folin{from{transform:translateY(105%)}} #fol.out .p{transform:translateY(105%)}
+#fol .s{background:#ece4d9;border-radius:28px 28px 0 0;overflow:hidden;color:#16181c}
+#fol .h{background:#4c1d95;color:#fff;display:flex;align-items:center;gap:9px;padding:9px 12px} #fol .h i{width:38px;height:38px;border-radius:50%;background:#ffd23f;color:#2b1052;display:grid;place-items:center;font:900 19px Cairo;flex:none} #fol .h div{flex:1;min-width:0} #fol .h b{display:block;font-size:15px;font-weight:900;line-height:1.3} #fol .h small{font-size:11.5px;font-weight:600;opacity:.85}
+#fol button,#fol a{font-family:inherit;cursor:pointer;touch-action:manipulation} #fol .x{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:50%;width:34px;height:34px;font:800 15px Cairo;display:grid;place-items:center;flex:none}
+#fol .m{padding:11px 11px 26px;display:grid;gap:7px} #fol .bb{background:#fff;border-radius:13px 4px 13px 13px;padding:8px 11px;font-size:14px;font-weight:700;line-height:1.6;box-shadow:0 1px 1px rgba(0,0,0,.12);justify-self:start;max-width:94%;overflow-wrap:anywhere} #fol .bb img{width:78%;display:block;margin:0 auto}
+#fol a{display:flex;align-items:center;justify-content:center;gap:7px;color:#fff;text-decoration:none;font-weight:800;border-radius:11px;font-size:14.5px;min-height:44px;padding:8px} #fol .fi{background:linear-gradient(100deg,#7a2fd0,#d62f7a 55%,#f58a2e)} #fol .ft{background:#0b0b0e;box-shadow:inset 0 0 0 1.5px rgba(37,244,238,.4),inset -3px 0 0 #fe2c55} #fol a.ok:after{content:"✓"}
+#fol .go{background:#fff;border:0;border-radius:11px;color:#4c1d95;font-weight:800;font-size:14px;min-height:42px} #fol a:focus-visible,#fol button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (max-aspect-ratio:1/1){#fol .p{left:50%;margin-left:-154px}}
+@media (max-height:560px) and (min-aspect-ratio:1/1){#fol .p{left:50%;margin-left:-215px;width:430px;border-radius:26px 26px 0 0;padding:8px 8px 0} #fol .s{border-radius:19px 19px 0 0} #fol .h{padding:6px 11px} #fol .h i{width:30px;height:30px;font-size:15px} #fol .m{grid-template-columns:150px 1fr 1fr;padding:9px 9px 22px} #fol .bb{font-size:12.5px;padding:6px 9px} #fol .bb.t{grid-column:1/4} #fol .bb.g{grid-row:2/4;align-self:center;max-width:none} #fol .bb.g img{width:100%} #fol a{font-size:13px} #fol .go{grid-column:2/4}}
+@media (prefers-reduced-motion:reduce){#fol .p{animation:none;transition:none}}`;
+function folCount(p, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: t, event: true }); } catch (e) { note('counter', e); } }
+function folShow() {
+  if (FOL.el) return; FOL.done = true; store('est_fol', '1'); FOL.t0 = performance.now(); if (!$('folcss')) { const s = document.createElement('style'); s.id = 'folcss'; s.textContent = FOL_CSS; document.head.appendChild(s); }
+  const d = document.createElement('div'); d.id = 'fol'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'رسالة من خالد عبدالله');
+  d.innerHTML = '<div class="p"><div class="s"><div class="h"><i>خ</i><div><b>خالد عبدالله</b><small>اللي عمل اللعبة</small></div><button class="x" type="button" aria-label="اقفل">✕</button></div><div class="m"><div class="bb t"></div><div class="bb g"><img alt="خالد عبدالله"></div><a class="fi" href="https://www.instagram.com/khaled_abdullah74/" target="_blank" rel="noopener">Instagram</a><a class="ft" href="https://www.tiktok.com/@khalidabdullah7472" target="_blank" rel="noopener">TikTok</a><button class="go" type="button"></button></div></div></div>';
+  d.querySelector('.t').textContent = gx(`إزيك يا ${G.name}! 👋 أنا خالد، اللي عمل اللعبة. لو عجبتك {تابعني|تابعيني}، لسه فيه حاجات جديدة جاية.`); d.querySelector('.go').textContent = gx('تمام، {كمّل|كمّلي} اللعب'); d.querySelector('img').src = CREDIT_SRC;
+  const bye = () => { AU.ui(); closePhone(); if (!G.touch) reqLock(); }; d.querySelector('.x').onclick = bye; d.querySelector('.go').onclick = bye;
+  for (const [c, p, t] of [['.fi', 'follow-instagram', 'داس على انستجرام'], ['.ft', 'follow-tiktok', 'داس على تيك توك']]) { const a = d.querySelector(c); a.addEventListener('click', () => { if (!a.classList.contains('ok')) folCount(p, t); a.classList.add('ok'); }); }
+  document.body.appendChild(d); FOL.el = d; G.phone = 6; G.keys = {}; exitLock(); AU.ding(); folCount('follow-shown', 'ظهرت رسالة الفولو');
+}
+function folHide() { const d = FOL.el; if (!d) return; FOL.el = null; d.classList.add('out'); setTimeout(() => d.remove(), 450); if (!G.touch && !G.locked) $('lockhint').classList.add('on'); }
+/* a press outside the phone closes it, but not in the first moments: the player may still be steering */
+function folOutside() { if (G.phone === 6 && performance.now() - FOL.t0 > 1500) closePhone(); }
+/* counts play time only, and waits for a quiet moment: no talk, lecture, match, prayer or menu */
+function folTick(dt) {
+  if (FOL.done || G.state !== 'play' || G.paused || !(dt > 0)) return; FOL.t += dt; const p = G.p, quiet = !G.dlg && !G.busy && !G.phone && !FB.match && !p.seat && !p.stand && !p.pray && !(G.cine > 0.05) && !inMus(p.x, p.z) && !$('rotate').classList.contains('on'); FOL.calm = quiet ? FOL.calm + dt : 0;
+  if (FOL.t > FOL.at && FOL.calm > 2.5) { if (store('est_fol') !== null) { FOL.done = true; return; } folShow(); }
+}
+
 /* ================= Game ================= */
 const $ = id => document.getElementById(id);
 const DEPTS = [
@@ -2790,7 +2824,7 @@ function openPhone(tab, scripted) {
   }
   if (G.phone === 3) { const cv = $('bigmap'), T = drawMap(cv, 300, 1.95, true), x = cv.getContext('2d'), Q = QUESTS[G.quest]; if (Q) { const t = Q.pos(), q = T(t[0], t[2]); x.fillStyle = '#ffd400'; x.strokeStyle = '#222'; x.lineWidth = 2; x.beginPath(); x.arc(q[0], q[1], 6, 0, 7); x.fill(); x.stroke(); } const q = T(G.p.x, G.p.z); x.fillStyle = '#e8291c'; x.strokeStyle = '#fff'; x.beginPath(); x.arc(q[0], q[1], 5.5, 0, 7); x.fill(); x.stroke(); }
 }
-function closePhone() { G.phone = 0; $('phone').classList.remove('on'); }
+function closePhone() { G.phone = 0; $('phone').classList.remove('on'); folHide(); }
 
 /* ---------- football ---------- */
 const FB = { ball: { x: PITCH.x, y: 0.2, z: PITCH.z, vx: 0, vy: 0, vz: 0, spin: 0 }, pl: [], match: null, last: null, pause: 0, BR: 0.13 };
@@ -3147,7 +3181,7 @@ function step(dt, now, whole) {
     G.target = (!G.dlg && !G.busy && !p.seat && !p.stand && !p.pray) ? findTarget() : null; if (G.kickT > 0) G.kickT -= dt; cam = follow(fdt); let c2 = null; if (G.dlg && G.view === 3) { if (G.talkN && !p.seat) c2 = talkCam(G.talkN); else if (p.seat && G.busy) { const kind = p.seat.type === 'hall' ? 'doc' : 'asst', n = G.npcs.find(q => q.kind === kind && q.bld === G.dept.bld); if (n) { c2 = seatCam(n); n.speak = G.dlg.name !== G.name; } } }
     if (c2) { G.cam2 = c2; G.cine = Math.min(1, (G.cine || 0) + fdt / 0.65); } else G.cine = Math.max(0, (G.cine || 0) - fdt / 0.5); document.body.classList.toggle('cine', G.cine > 0.3); if (G.cine > 0 && G.cam2) { const k = G.cine * G.cine * (3 - 2 * G.cine), a = cam, b = G.cam2; cam = { x: lerp(a.x, b.x, k), y: lerp(a.y, b.y, k), z: lerp(a.z, b.z, k), yaw: a.yaw + angd(b.yaw, a.yaw) * k, pitch: lerp(a.pitch, b.pitch, k), fov: lerp(a.fov, b.fov, k) }; R.dof = [b.focus, b.focus * 0.45 + 0.2, k * 0.9, 1]; } else R.dof = [0, 0, 0, 1]; envFor(G.time, G.weather);
   }
-  adaptEye(cam, fdt); R.env.time = G.t; perfCheck(fdt); emitScene(cam, fdt); R.frame(cam); if (G.state === 'play' || G.state === 'end') hudUpdate(fdt); storyTick(sim);
+  adaptEye(cam, fdt); R.env.time = G.t; perfCheck(fdt); emitScene(cam, fdt); R.frame(cam); if (G.state === 'play' || G.state === 'end') hudUpdate(fdt); storyTick(sim); folTick(G.paused ? 0 : fdt);
 }
 /* ---------- touch ---------- */
 const TOUCH = { joy: null, look: null, mx: 0, mz: 0, run: false };
@@ -3172,7 +3206,7 @@ function initTouch() {
     if (e.pointerType === 'touch' && G.mode === 'pc') { if (G.state === 'select') return; if (G.state === 'play') $('tswitch').classList.add('on'); return; }
     if (e.pointerType !== 'touch' && G.mode !== 'mobile') return;
     setTouch(); e.preventDefault(); AU.init();
-    if (G.state !== 'play' || G.paused) return;
+    if (G.state !== 'play' || G.paused) return; if (G.phone === 6) folOutside();
     try { cv.setPointerCapture(e.pointerId); } catch (er) { note('pointer capture', er); }
     if (e.clientX < innerWidth * 0.45 && !TOUCH.joy) {
       TOUCH.joy = { id: e.pointerId, x0: e.clientX, y0: e.clientY }; TOUCH.mx = TOUCH.mz = 0; TOUCH.run = false;
@@ -3299,15 +3333,15 @@ async function boot() {
     if (G.state !== 'play' && G.state !== 'end') return; if (['Space', 'Tab', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'PageUp', 'PageDown'].indexOf(e.code) >= 0) e.preventDefault();
     const c = e.code; if (G.paused) { if (!e.repeat && (c === 'Escape' || c === 'KeyP')) { if ($('settings').classList.contains('on')) $('setback').onclick(); else pauseGame(false); } return; } G.keys[c] = true; if (e.repeat) return; const dg = /^(Digit|Numpad)([1-9])$/.exec(c);
     if (G.dlg) { if (G.dlg.opts) { if (dg) pickDlg(+dg[2] - 1); } else if (c === 'KeyE' || c === 'Enter' || c === 'Space') pickDlg(0); return; } if (G.state !== 'play') return;
-    if (G.phone) { if (dg && +dg[2] <= 5) openPhone([0, 1, 2, 3, 5, 4][+dg[2]]); else if (c === 'KeyF' || c === 'Escape' || c === 'KeyE') { closePhone(); if (!G.touch) reqLock(); } return; }
+    if (G.phone) { if (dg && +dg[2] <= 5 && G.phone !== 6) openPhone([0, 1, 2, 3, 5, 4][+dg[2]]); else if (c === 'KeyF' || c === 'Escape' || c === 'KeyE' || (c === 'Enter' && G.phone === 6 && !/^(A|BUTTON)$/.test((document.activeElement || {}).tagName || ''))) { closePhone(); if (!G.touch) reqLock(); } return; }
     if (c === 'KeyE' || c === 'Enter') interact(); else if (c === 'KeyF') { if (!G.busy) { openPhone(1); AU.ui(); } } else if (c === 'KeyV') toggleView(); else if (c === 'Escape' || c === 'KeyP') pauseGame(true); else if (c === 'KeyM') { G.mute = !G.mute; AU.vol(); toast(G.mute ? 'الصوت مقفول' : 'الصوت شغّال'); } else if (c === 'KeyH') $('help').classList.toggle('on');
   });
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); R.lost = true; oops('كارت الشاشة وقّف الرسم', 'ده بيحصل لو الجهاز ذاكرته اتملت أو اللعبة فضلت في الخلفية كتير. دوس تحديث وكمّل.'); });
   document.addEventListener('visibilitychange', () => { const h = document.hidden; if (h) { G.keys = {}; pauseGame(true); } if (AU.ctx) { const q = h ? AU.ctx.suspend() : AU.ctx.resume(); if (q && q.catch) q.catch(e => note('sound', e)); } });
   addEventListener('error', e => { if (e.message) note('error', e.message + ' @' + e.lineno); }); addEventListener('unhandledrejection', e => { note('promise', e.reason); G.busy = false; });
   addEventListener('keyup', e => { G.keys[e.code] = false; }); addEventListener('blur', () => { G.keys = {}; });
-  document.addEventListener('pointerlockchange', () => { const was = G.locked; G.locked = document.pointerLockElement === cv; $('lockhint').classList.toggle('on', !G.locked && G.state === 'play' && !G.paused); if (was && !G.locked && G.state === 'play' && !G.phone && !G.dlg && !G.busy && performance.now() - (G.unl || 0) > 400) pauseGame(true); });
-  document.addEventListener('mousemove', e => { if (G.locked || G.drag) { G.mdx += e.movementX || 0; G.mdy += e.movementY || 0; } }); cv.addEventListener('mousedown', e => { if (G.touch || G.state !== 'play' || G.paused) return; AU.init(); if (!G.locked) { G.drag = true; reqLock(); } if (e.button === 0 && !G.dlg && !G.phone && !G.busy) humanShoot(); }); addEventListener('mouseup', () => { G.drag = false; }); cv.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('pointerlockchange', () => { const was = G.locked; G.locked = document.pointerLockElement === cv; $('lockhint').classList.toggle('on', !G.locked && G.state === 'play' && !G.paused && G.phone !== 6); if (was && !G.locked && G.state === 'play' && !G.phone && !G.dlg && !G.busy && performance.now() - (G.unl || 0) > 400) pauseGame(true); });
+  document.addEventListener('mousemove', e => { if (G.locked || G.drag) { G.mdx += e.movementX || 0; G.mdy += e.movementY || 0; } }); cv.addEventListener('mousedown', e => { if (G.touch || G.state !== 'play' || G.paused) return; AU.init(); if (G.phone === 6) { folOutside(); if (G.phone === 6) return; } if (!G.locked) { G.drag = true; reqLock(); } if (e.button === 0 && !G.dlg && !G.phone && !G.busy) humanShoot(); }); addEventListener('mouseup', () => { G.drag = false; }); cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => { if (G.state === 'select') { SEL.drag = { id: e.pointerId, x: e.clientX, x0: e.clientX, t: performance.now() }; selDown(e); AU.init(); } }); addEventListener('pointermove', e => { if (G.state === 'select') selMove(e); }); addEventListener('pointercancel', selUp); addEventListener('pointerup', e => { selUp(e); const d = SEL.drag; if (!d || d.id !== e.pointerId) return; SEL.drag = null; if (G.state === 'select' && Math.abs(e.clientX - d.x0) < 7 && performance.now() - d.t < 500) { let b = null, bd = 1e9; for (const c of G.selC) { const s = R.project(c.x, 1, c.z), x = (s[0] * 0.5 + 0.5) * innerWidth, q = Math.abs(x - e.clientX); if (q < bd) { bd = q; b = c.sexKey; } } if (b && bd < innerWidth * 0.16 && !G.sex) pickSex(b); } });
   const auto = qs.get('auto'); if (auto) { G.devOk = true; setMode(qs.get('mode') || G.recMode); } else { setMode(store('est_mode') || G.recMode); } if (qs.get('quality')) applyQuality(+qs.get('quality')); if (qs.get('still')) R.still = true;
   spawnNPCs(); G.gateA = 0; if (!auto && !qs.get('quality')) autoTune(); $('load').classList.add('out'); setTimeout(() => { $('load').style.display = 'none'; }, 700); if (!auto) showDevice();
