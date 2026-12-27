@@ -3157,7 +3157,7 @@ function setTouch() {
 }
 function setMode(m) {
   G.mode = m; store('est_mode', m); if (m === 'mobile') setTouch(); else { G.touch = false; document.body.classList.remove('touch'); $('rotate').classList.remove('on'); }
-  const s = store('est_q'); if (s === null || G.qMode !== m) applyQuality(s !== null && store('est_qm') === m ? +s : autoQuality(m)); G.qMode = m; document.querySelectorAll('.modename').forEach(e => { e.textContent = m === 'mobile' ? '📱 موبايل' : '💻 لاب / كمبيوتر'; }); $('tswitch').classList.remove('on');
+  const s = store('est_q'); if (s === null || G.qMode !== m) { applyQuality(s !== null && store('est_qm') === m ? +s : autoQuality(m)); if (window.READY) autoTune(); } G.qMode = m; document.querySelectorAll('.modename').forEach(e => { e.textContent = m === 'mobile' ? '📱 موبايل' : '💻 لاب / كمبيوتر'; }); $('tswitch').classList.remove('on');
 }
 function showDevice() {
   const pre = store('est_mode') || G.recMode; for (const [id, m] of [['dpc', 'pc'], ['dmob', 'mobile']]) { $(id).classList.toggle('pre', m === pre); $(id).querySelector('.rec').style.display = m === G.recMode ? '' : 'none'; } screenOn('device');
@@ -3230,9 +3230,15 @@ function autoQuality(m) {
   if (/swiftshader|llvmpipe|basic render/i.test(g)) return 0; if (m === 'mobile') return /apple|adreno.*(7[3-9]\d|8\d\d)|mali-g(7[1-9]|6[1-9])\d?|immortalis/i.test(g) ? 1 : 0; if (/rtx|radeon.*(rx|pro)|apple m[2-9]|geforce gtx 1[06]/i.test(g)) return 2; if (/intel|hd graphics|uhd|vega|mx\d/i.test(g)) return 1; return 2;
 }
 function applyQuality(q, user) { R.rs = 1; R.setQuality(q); document.querySelectorAll('.quals').forEach(b => [...b.children].forEach((c, i) => c.classList.toggle('on', i === q))); if (user) { store('est_q', q); store('est_qm', G.mode || 'pc'); G.userQ = true; } if (G.perf) G.perf = { t: -2.5, n: 0, drops: 0, up: 0 }; }
+/* draw a few real frames behind the loading screen and start from settings that this device can hold at 30 frames per second or better */
+function autoTune() {
+  if (R.still || R.lost || G.userQ || store('est_q') !== null) return; const gl = R.gl, px = new Uint8Array(4), t0 = performance.now(), cam = titleCam(0);
+  const ms = () => { let b = 1e9; for (let i = 0; i < 4; i++) { const a = performance.now(); envFor(530, 0); emitScene(cam, 0.016); R.frame(cam); gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px); if (i) b = Math.min(b, performance.now() - a); if (performance.now() - t0 > 6000) break; } return b; };
+  try { let t = ms(); while (t > 25 && (R.quality > 0 || R.rs > 0.6)) { if (performance.now() - t0 > 3500) { applyQuality(0); R.rs = 0.6; break; } if (R.quality > 0) applyQuality(t > 90 ? 0 : R.quality - 1); else R.rs = Math.max(0.55, Math.min(R.rs - 0.1, R.rs * Math.sqrt(25 / t))); t = ms(); } } catch (e) { note('tune', e); }
+}
 function perfCheck(dt) {
   const P = G.perf; G.fps = lerp(G.fps || 60, 1 / Math.max(dt, 0.001), 0.06); if (!P || G.state !== 'play' || document.hidden || G.paused || R.still) return; P.t += dt; if (P.t < 0) return; P.n++; if (P.t < 2.5) return; const fps = P.n / P.t; P.t = 0; P.n = 0;
-  if (fps < 32) { if (R.rs > 0.68) { R.rs = Math.max(0.62, R.rs - (fps < 22 ? 0.18 : 0.1)); P.t = -0.5; } else if (R.quality > 0 && !G.userQ) { applyQuality(R.quality - 1); R.rs = 0.85; toast('ظبطت جودة الجرافيك على ' + QN[R.quality] + ' عشان اللعبة تبقى أنعم على جهازك'); } } else if (fps > 56 && R.rs < 1 && P.up < 3) { P.up++; R.rs = Math.min(1, R.rs + 0.08); P.t = -0.5; }
+  if (fps < 32) { if (R.rs > (R.quality ? 0.68 : 0.52)) { R.rs = Math.max(R.quality ? 0.62 : 0.5, R.rs - (fps < 22 ? 0.18 : 0.1)); P.t = -0.5; } else if (R.quality > 0 && !G.userQ) { applyQuality(R.quality - 1); R.rs = 0.85; toast('ظبطت جودة الجرافيك على ' + QN[R.quality] + ' عشان اللعبة تبقى أنعم على جهازك'); } } else if (fps > 56 && R.rs < 1 && P.up < 3) { P.up++; R.rs = Math.min(1, R.rs + 0.08); P.t = -0.5; }
 }
 function toggleView() { G.view = G.view === 3 ? 1 : 3; G.p.pitch = clamp(G.p.pitch, -1, 0.62); store('est_view', G.view); segOn('sview', G.view === 3 ? 0 : 1); if (G.state === 'play') toast(G.view === 3 ? 'كاميرا من ورا الشخصية' : 'كاميرا من عين الشخصية'); }
 function segOn(id, i) { const e = $(id); if (e) [...e.children].forEach((c, k) => c.classList.toggle('on', k === i)); }
@@ -3293,7 +3299,7 @@ async function boot() {
   document.addEventListener('mousemove', e => { if (G.locked || G.drag) { G.mdx += e.movementX || 0; G.mdy += e.movementY || 0; } }); cv.addEventListener('mousedown', e => { if (G.touch || G.state !== 'play' || G.paused) return; AU.init(); if (!G.locked) { G.drag = true; reqLock(); } if (e.button === 0 && !G.dlg && !G.phone && !G.busy) humanShoot(); }); addEventListener('mouseup', () => { G.drag = false; }); cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => { if (G.state === 'select') { SEL.drag = { id: e.pointerId, x: e.clientX, x0: e.clientX, t: performance.now() }; selDown(e); AU.init(); } }); addEventListener('pointermove', e => { if (G.state === 'select') selMove(e); }); addEventListener('pointercancel', selUp); addEventListener('pointerup', e => { selUp(e); const d = SEL.drag; if (!d || d.id !== e.pointerId) return; SEL.drag = null; if (G.state === 'select' && Math.abs(e.clientX - d.x0) < 7 && performance.now() - d.t < 500) { let b = null, bd = 1e9; for (const c of G.selC) { const s = R.project(c.x, 1, c.z), x = (s[0] * 0.5 + 0.5) * innerWidth, q = Math.abs(x - e.clientX); if (q < bd) { bd = q; b = c.sexKey; } } if (b && bd < innerWidth * 0.16 && !G.sex) pickSex(b); } });
   const auto = qs.get('auto'); if (auto) { G.devOk = true; setMode(qs.get('mode') || G.recMode); } else { setMode(store('est_mode') || G.recMode); } if (qs.get('quality')) applyQuality(+qs.get('quality')); if (qs.get('still')) R.still = true;
-  spawnNPCs(); G.gateA = 0; $('load').classList.add('out'); setTimeout(() => { $('load').style.display = 'none'; }, 700); if (!auto) showDevice();
+  spawnNPCs(); G.gateA = 0; if (!auto && !qs.get('quality')) autoTune(); $('load').classList.add('out'); setTimeout(() => { $('load').style.display = 'none'; }, 700); if (!auto) showDevice();
   if (auto) { openSelect(); G.dept = DEPTS.find(d => d.id === auto) || DEPTS[0]; G.sex = qs.get('sex') || 'm'; if (qs.get('look')) { CFG[G.sex].w = cleanW(G.sex, LOOKS[G.sex][+qs.get('look') % 6].w); CFG[G.sex].face = +qs.get('look') % 7; } startGame(); if (qs.get('q')) { G.quest = +qs.get('q'); if (G.quest > 0) { W.gateCols[0].off = true; G.flags.inside = true; G.gateOpen = true; } setQuestUI(); } if (qs.get('time')) G.time = +qs.get('time'); if (qs.get('cam')) { const a = qs.get('cam').split(',').map(Number); G.p.x = a[0]; G.p.z = a[1]; G.p.yaw = (a[2] || 0) * DEG; G.p.by = Math.PI - G.p.yaw; G.p.pitch = (a[3] || 0) * DEG; } if (qs.get('freeze')) G.clockRun = false; if (qs.get('fast')) G.simN = +qs.get('fast'); }
   window.READY = 1; if (!qs.get('manual')) requestAnimationFrame(loop);
 }
