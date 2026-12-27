@@ -2596,7 +2596,7 @@ function storyPage() {
   $('gchat').innerHTML = G.msgs.length ? G.msgs.slice().reverse().map(m => `<div><b>${m.f}</b><p>${m.m}</p><time>${m.t}</time></div>`).join('') : '<p class="pnote">مفيش رسايل لسه</p>'; G.chatN = 0; $('stories').onclick = e => { const b = e.target.closest('[data-st]'); if (b) { G.sact = b.dataset.st; AU.ui(); setQuestUI(); storyPage(); } };
 }
 
-/* After a few minutes of play the in-game phone rings once with a message from the maker of the game and links to his accounts. While it is open G.phone is 6. */
+/* After a few minutes of play the in-game phone rings (one time in every visit) with a message from the maker of the game and links to his accounts. While it is open G.phone is 6. */
 const FOL = { t: 0, calm: 0, at: 90, done: false, el: null, t0: 0 };
 const FOL_CSS = `#fol{position:fixed;inset:0;z-index:28;pointer-events:none;font-family:Cairo,sans-serif;direction:rtl}
 #fol *{box-sizing:border-box}
@@ -2613,7 +2613,7 @@ const FOL_CSS = `#fol{position:fixed;inset:0;z-index:28;pointer-events:none;font
 @media (prefers-reduced-motion:reduce){#fol .p{animation:none;transition:none}}`;
 function folCount(p, t) { try { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: t, event: true }); } catch (e) { note('counter', e); } }
 function folShow() {
-  if (FOL.el) return; FOL.done = true; store('est_fol', '1'); FOL.t0 = performance.now(); if (!$('folcss')) { const s = document.createElement('style'); s.id = 'folcss'; s.textContent = FOL_CSS; document.head.appendChild(s); }
+  if (FOL.el) return; FOL.done = true; FOL.t0 = performance.now(); if (!$('folcss')) { const s = document.createElement('style'); s.id = 'folcss'; s.textContent = FOL_CSS; document.head.appendChild(s); }
   const d = document.createElement('div'); d.id = 'fol'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', 'رسالة من خالد عبدالله');
   d.innerHTML = '<div class="p"><div class="s"><div class="h"><i>خ</i><div><b>خالد عبدالله</b><small>اللي عمل اللعبة</small></div><button class="x" type="button" aria-label="اقفل">✕</button></div><div class="m"><div class="bb t"></div><div class="bb g"><img alt="خالد عبدالله"></div><a class="fi" href="https://www.instagram.com/khaled_abdullah74/" target="_blank" rel="noopener">Instagram</a><a class="ft" href="https://www.tiktok.com/@khalidabdullah7472" target="_blank" rel="noopener">TikTok</a><button class="go" type="button"></button></div></div></div>';
   d.querySelector('.t').textContent = gx(`إزيك يا ${G.name}! 👋 أنا خالد، اللي عمل اللعبة. لو عجبتك {تابعني|تابعيني}، لسه فيه حاجات جديدة جاية.`); d.querySelector('.go').textContent = gx('تمام، {كمّل|كمّلي} اللعب'); d.querySelector('img').src = CREDIT_SRC;
@@ -2627,7 +2627,7 @@ function folOutside() { if (G.phone === 6 && performance.now() - FOL.t0 > 1500) 
 /* counts play time only, and waits for a quiet moment: no talk, lecture, match, prayer or menu */
 function folTick(dt) {
   if (FOL.done || G.state !== 'play' || G.paused || !(dt > 0)) return; FOL.t += dt; const p = G.p, quiet = !G.dlg && !G.busy && !G.phone && !FB.match && !p.seat && !p.stand && !p.pray && !(G.cine > 0.05) && !inMus(p.x, p.z) && !$('rotate').classList.contains('on'); FOL.calm = quiet ? FOL.calm + dt : 0;
-  if (FOL.t > FOL.at && FOL.calm > 2.5) { if (store('est_fol') !== null) { FOL.done = true; return; } folShow(); }
+  if (FOL.t > FOL.at && FOL.calm > 2.5) folShow();
 }
 
 /* ================= Volleyball: the match when the player is a girl (boys play football) ================= */
