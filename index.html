@@ -403,5 +403,15 @@ body.touch.dlg #bKick,body.touch.dlg #bJump,body.touch.dlg #bPhone,body.touch.dl
 </div></div>
 <script>window.EST_FILES=[["data/d00.js", 1840270], ["data/d01.js", 1840270], ["data/d02.js", 1840256], ["data/d03.js", 1840087], ["data/d04.js", 1839977], ["data/d05.js", 1814407], ["data/d06.js", 1796161], ["data/d07.js", 1839899], ["data/d08.js", 1809737], ["data/d09.js", 1803501], ["data/d10.js", 1824627], ["data/d11.js", 1839965], ["data/d12.js", 1840271], ["data/d13.js", 1840271], ["data/d14.js", 1790549], ["data/d15.js", 1782787], ["data/d16.js", 1839107]];</script>
 <script src="app.js"></script>
+<script>
+/* anonymous visit counter (no cookies): link opened / game started / day finished */
+window.goatcounter = { path: 'open', title: 'فتح اللينك' };
+(function () {
+  var sent = {};
+  function ev(p, t) { if (sent[p]) return; sent[p] = 1; var n = 0; (function go() { if (window.goatcounter && window.goatcounter.count) window.goatcounter.count({ path: p, title: t, event: true }); else if (n++ < 30) setTimeout(go, 2000); })(); }
+  var id = setInterval(function () { if (typeof G === 'undefined') return; if (G.state === 'play') ev('play', 'بدأ اللعب'); if (G.state === 'end') { ev('finish', 'خلّص اليوم للآخر'); clearInterval(id); } }, 1500);
+})();
+</script>
+<script data-goatcounter="https://est-game.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
 </html>
