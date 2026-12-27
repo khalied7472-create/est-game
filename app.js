@@ -2443,39 +2443,48 @@ function selCam(dt) {
 /* ================= Friends and their stories ================= */
 const FR = {}; // hammad, bilal, hamza, rabie -> the people
 const STO = {
-  hammad: { n: 'حماد', t: 'الكشكول الضايع', ico: '📘', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم حسن في الكافيتريا عن كشكول حماد', '{دوّر|دوّري} على الكشكول على الدكة اللي جنب مبنى الحاسبات', '{رجّع|رجّعي} الكشكول لحماد'][STO.hammad.st], pos: () => STO.hammad.st === 1 ? W.poi.cafeFront : STO.hammad.st === 2 ? [ITEMS.book.x, 0, ITEMS.book.z] : [G.karim.x, 0, G.karim.z] },
-  bilal: { n: 'بلال', t: 'العرض بعد ساعة', ico: '💻', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم أبو جبل على شاحن لاب توب', '{ودّي|ودّي} الشاحن لبلال قدام المبنى الإداري', '{رجّع|رجّعي} الشاحن لعم أبو جبل'][STO.bilal.st], pos: () => STO.bilal.st === 2 ? [FR.bilal.x, 0, FR.bilal.z] : W.poi.guard },
-  hamza: { n: 'حمزة', t: 'محفظة عم صابر', ico: '👛', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم أبو جبل عن صاحب المحفظة', '{رجّع|رجّعي} المحفظة لعم صابر — واقف برّه البوابة', '{رجّع|رجّعي} لعم صابر فلوسه — واقف برّه البوابة'][STO.hamza.st], pos: () => STO.hamza.st === 1 ? W.poi.guard : [G.saber.x, 0, G.saber.z] },
-  rabie: { n: 'ربيع', t: 'صلح قبل الماتش', ico: '🤝', st: 0, pts: 0, end: '', obj: () => ['', '{اسمع|اسمعي} من حماد حصل إيه', '{ارجع|ارجعي} لربيع {وقوله|وقوليله}'][STO.rabie.st], pos: () => STO.rabie.st === 1 ? [G.karim.x, 0, G.karim.z] : [FR.rabie.x, 0, FR.rabie.z] }
+  hammad: { n: 'حماد', m: 'حماد', t: 'الكشكول الضايع', ico: '📘', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم حسن في الكافيتريا عن كشكول §H', '{دوّر|دوّري} على الكشكول على الدكة اللي جنب مبنى الحاسبات', '{رجّع|رجّعي} الكشكول ل§H'][STO.hammad.st], pos: () => STO.hammad.st === 1 ? W.poi.cafeFront : STO.hammad.st === 2 ? [ITEMS.book.x, 0, ITEMS.book.z] : [G.karim.x, 0, G.karim.z] },
+  bilal: { n: 'بلال', m: 'بلال', t: 'العرض بعد ساعة', ico: '💻', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم أبو جبل على شاحن لاب توب', '{ودّي|ودّي} الشاحن ل§B قدام المبنى الإداري', '{رجّع|رجّعي} الشاحن لعم أبو جبل'][STO.bilal.st], pos: () => STO.bilal.st === 2 ? [FR.bilal.x, 0, FR.bilal.z] : W.poi.guard },
+  hamza: { n: 'حمزة', m: 'حمزة', t: 'محفظة عم صابر', ico: '👛', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم أبو جبل عن صاحب المحفظة', '{رجّع|رجّعي} المحفظة لعم صابر — واقف برّه البوابة', '{رجّع|رجّعي} لعم صابر فلوسه — واقف برّه البوابة'][STO.hamza.st], pos: () => STO.hamza.st === 1 ? W.poi.guard : [G.saber.x, 0, G.saber.z] },
+  rabie: { n: 'ربيع', m: 'ربيع', t: 'صلح قبل الماتش', ico: '🤝', st: 0, pts: 0, end: '', obj: () => ['', '{اسمع|اسمعي} من §H حصل إيه', '{ارجع|ارجعي} ل§R {وقوله|وقوليلها}'][STO.rabie.st], pos: () => STO.rabie.st === 1 ? [G.karim.x, 0, G.karim.z] : [FR.rabie.x, 0, FR.rabie.z] }
 };
 const DONE = 9, ITEMS = { book: { x: -21.62, z: -0.98, y: 0.52, r: 0.5, c: [0.05, 0.16, 0.42] } };
 const actS = () => { const s = STO[G.sact]; return s && s.st > 0 && s.st < DONE ? s : null; };
 function storyReset() { for (const k in STO) Object.assign(STO[k], { st: 0, pts: 0, end: '', v: 0 }); G.sact = null; G.msgs = []; G.hint = 0; G.chatN = 0; G.rabie = false; ITEMS.book.on = false; for (const c of CHATS) c.d = false; }
 function stGo(k, st) { const s = STO[k]; s.st = st; G.sact = k; if (st < DONE) { AU.ding(); toast(`${s.ico} ${gx(s.obj())}`, 'story'); } setQuestUI(); }
 function stEnd(k, pts, end) { const s = STO[k]; s.st = DONE; s.pts = pts; s.end = end; if (G.sact === k) { G.sact = null; for (const q in STO) if (STO[q].st > 0 && STO[q].st < DONE) G.sact = q; } AU.ding(); if (pts > 2) AU.cheer(); toast(`${s.ico} خلصت حكاية «${s.t}»`, 'good'); setQuestUI(); }
-const metF = nm => { if (!G.met.has(nm)) { G.met.add(nm); G.friends++; toast(`${nm} بقى صاحبك 🤝`, 'good'); } };
+const metF = nm => { if (!G.met.has(nm)) { G.met.add(nm); G.friends++; toast(`${nm} {بقى صاحبك|بقت صاحبتك} 🤝`, 'good'); } };
 
 /* ---- the class group: short messages that also point at the stories ---- */
 const CHATS = [
-  { w: () => G.quest >= 1 && G.t - G.t0 > 9, f: 'بلال', m: 'يا جماعة حد معاه شاحن لاب؟ عندي عرض كمان ساعة 😭 أنا قدام المبنى الإداري' },
+  { w: () => G.quest >= 1 && G.t - G.t0 > 9, f: '§B', m: 'يا جماعة حد معاه شاحن لاب؟ عندي عرض كمان ساعة 😭 أنا قدام المبنى الإداري' },
   { w: () => G.quest >= 2, f: 'منة', m: 'الدكتور قال الشيت على الجروب.. فين الشيت؟' },
-  { w: () => G.quest >= 2 && G.t - (G.qT || 0) > 6, f: 'حمزة', m: 'لقيت حاجة غريبة عند الكافيتريا.. حد ييجي يشوف معايا 👀' },
-  { w: () => STO.hammad.st >= 1, f: 'حماد', m: 'اللي خد كشكولي الأزرق يرجّعه وليه غدوة 🙏' },
-  { w: () => G.quest >= 4 && G.t - (G.qT || 0) > 8, f: 'ربيع', m: 'أنا مش لاعب النهاردة. متستنونيش.' },
+  { w: () => G.quest >= 2 && G.t - (G.qT || 0) > 6, f: '§Z', m: 'لقيت حاجة غريبة عند الكافيتريا.. حد ييجي يشوف معايا 👀' },
+  { w: () => STO.hammad.st >= 1, f: '§H', m: 'اللي خد كشكولي الأزرق يرجّعه وليه غدوة 🙏' },
+  { w: () => G.quest >= 4 && G.t - (G.qT || 0) > 8, f: '§R', m: 'أنا مش {لاعب|لاعبة} النهاردة. متستنونيش.' },
   { w: () => STO.hamza.v === 2, f: 'مريم', m: 'يا جماعة عم صابر اللي واقف عند البوابة ضاعت منه محفظة فيها مصاريف بنته 💔 اللي يلاقيها يكلمه' },
-  { w: () => STO.hammad.v === 3 && STO.hammad.st === DONE, f: 'حماد', m: 'هو مين اللي منزّل صور كشكولي على الجروب؟ 🤨' },
-  { w: () => G.quest === 6, f: 'حماد', m: 'الماتش كمان شوية ⚽ اللي هيتأخر يقعد احتياطي' },
-  { w: () => STO.bilal.st === DONE && STO.bilal.pts > 3, f: 'بلال', m: 'العرض عدّى يا رجالة 🎉 شكراً للي لحقني بالشاحن' },
+  { w: () => STO.hammad.v === 3 && STO.hammad.st === DONE, f: '§H', m: 'هو مين اللي منزّل صور كشكولي على الجروب؟ 🤨' },
+  { w: () => G.quest === 6, f: '§H', m: 'الماتش كمان شوية ⚽ {اللي هيتأخر يقعد|اللي هتتأخر تقعد} احتياطي' },
+  { w: () => STO.bilal.st === DONE && STO.bilal.pts > 3, f: '§B', m: 'العرض عدّى يا {رجالة|بنات} 🎉 شكراً {للي لحقني|للي لحقتني} بالشاحن' },
   { w: () => G.quest >= 7, f: 'بسملة', m: 'مين معاه محاضرة بكرة ٨ ونص؟ نتقابل ع البوابة ☕' }
 ];
 function storyTick(dt) {
   if (G.state !== 'play' || G.dlg || G.busy || G.phone || G.paused) return; G.stT = (G.stT || 0) + dt; if (G.stT < 0.8) return; G.stT = 0; if (G.t - (G.chatT || -99) < 7) return;
-  for (const c of CHATS) if (!c.d && c.w()) { c.d = true; G.chatT = G.t; G.msgs.push({ f: c.f, m: c.m, t: fmtTime(G.time) }); G.chatN++; AU.tone(1180, 0, 0.09, 0.09); AU.tone(1570, 0, 0.14, 0.08, 'sine', 0.08); toast(`💬 ${c.f}: ${c.m}`, 'chat'); break; }
+  for (const c of CHATS) if (!c.d && c.w()) { c.d = true; G.chatT = G.t; G.msgs.push({ f: gx(c.f), m: gx(c.m), t: fmtTime(G.time) }); G.chatN++; AU.tone(1180, 0, 0.09, 0.09); AU.tone(1570, 0, 0.14, 0.08, 'sine', 0.08); toast(`💬 ${c.f}: ${c.m}`, 'chat'); break; }
 }
 
 /* ---- people ---- */
+/* a girl gets four girl friends: new names, faces and clothes in every game */
+const GIRLN = ['خديجة', 'فاطمة', 'آية', 'ندى', 'سلمى', 'نور', 'حبيبة', 'رنا', 'يارا', 'جنى', 'شهد', 'روان', 'إسراء', 'هاجر', 'رحمة', 'ملك', 'دعاء', 'شيماء', 'زينب', 'عائشة'];
+function spawnGirls(add) {
+  const R1 = Math.random, mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R1() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const N = mix(GIRLN.filter(n => n !== String(G.name || '').trim())), cov = mix([true, true, true, R1() < 0.4]), hd = mix(FJ), ho = mix(FHD), st = mix(['casual', 'smart', 'street', 'casual']); let i = 0;
+  const mk = (k, o) => { const j = i++, c = cov[j]; STO[k].n = N[j]; const w = cleanW('f', outfit(R1, 'f', c, st[j])); if (k === 'hammad') delete w.acc.pack; const g = add(Object.assign({ sex: 'f', kind: 'friend', tagAlways: true, near: true, rnd: R1, cover: c, fringe: false, body: 'f008', fit: w, head: c ? hd[j % hd.length] : ho[j % ho.length], glasses: !!(w.acc.glass || w.acc.sung), pack: null, name: N[j], label: N[j], tone: SKINT[1 + ((R1() * 4) | 0)], h: 0.95 + R1() * 0.05 }, o)); FR[k] = g; return g; };
+  G.karim = mk('hammad', { x: 11.3, z: -43.6, yaw: 2.6, kind: 'karim', st: 'cafe', talk: talkKarim, gest: 0 }); G.karim.label = G.karim.name + ' — صاحبتك'; G.karim.fit0 = G.karim.fit;
+  mk('bilal', { x: 6.3, z: 47.3, yaw: 0.3, talk: talkBilal }); mk('hamza', { x: 20.5, z: -44.5, yaw: -0.9, talk: talkHamza }); mk('rabie', { x: 25.2, z: -31.2, yaw: 2.2, talk: talkRabie });
+}
 function spawnFriends(add) {
-  storyReset(); const W1 = (w, sx) => cleanW(sx || 'm', w), base = { sex: 'm', pack: null, kind: 'friend', tagAlways: true, near: true };
+  storyReset(); for (const k in STO) STO[k].n = STO[k].m; if (G.sex === 'f') { spawnGirls(add); return; } const W1 = (w, sx) => cleanW(sx || 'm', w), base = { sex: 'm', pack: null, kind: 'friend', tagAlways: true, near: true };
   G.karim = add(Object.assign({}, base, { x: 11.3, z: -43.6, yaw: 2.6, body: 'm301', head: 'm011', tone: SKINT[2], kind: 'karim', st: 'cafe', name: 'حماد', label: 'حماد — صاحبك', talk: talkKarim, h: 1.02, gest: 0, fs: 'f', bd: 1, hcol: hexCol(0x17120f), fit: W1({ top: { i: 0, c: 0xe9e6de }, out: { i: 0 }, pants: { i: 0, c: 0x5b7ba0 }, shoes: { i: 8 }, acc: { watch: {} } }) })); FR.hammad = G.karim; G.karim.fit0 = G.karim.fit;
   FR.bilal = add(Object.assign({}, base, { x: 6.3, z: 47.3, yaw: 0.3, body: 'm301', head: 'm013', tone: SKINT[3], name: 'بلال', label: 'بلال', talk: talkBilal, h: 0.985, glasses: true, fs: 's', bd: 0, hcol: hexCol(0x241912), fit: W1({ top: { i: 6, c: 0xa9c1dc }, out: { i: -1 }, pants: { i: 5, c: 0x55585f }, shoes: { i: 6 }, acc: { pack: { c: 0x1c1d22 }, glass: {} } }) }));
   FR.hamza = add(Object.assign({}, base, { x: 20.5, z: -44.5, yaw: -0.9, body: 'm301', head: 'm003', tone: SKINT[1], name: 'حمزة', label: 'حمزة', talk: talkHamza, h: 1.0, fs: 'c', bd: 0, hcol: hexCol(0x33221a), fit: W1({ top: { i: 8, c: 0x6b7a55 }, out: { i: -1 }, pants: { i: 3 }, shoes: { i: 1 }, acc: { hp: {} } }) }));
@@ -2485,78 +2494,78 @@ function spawnFriends(add) {
 /* ---- 1. Hammad: the lost notebook ---- */
 async function hammadLost(nm) {
   await say(nm, 'آه صح! عندي مصيبة.. كشكول المحاضرات بتاعي ضاع! الأزرق.. فيه الترم كله.');
-  const c = await choose(G.name, '...', ['{هدوّرلك|هدوّرلك} عليه، كنت قاعد فين؟', 'مش {عارف|عارفة}.. لو {شفته|شفته} هقولك']);
+  const c = await choose(G.name, '...', ['{هدوّرلك|هدوّرلك} عليه، {كنت قاعد|كنتي قاعدة} فين؟', 'مش {عارف|عارفة}.. لو {شفته|شفته} هقولك']);
   await say(nm, c === 0 ? '{أصيل يا صاحبي|أصيلة والله}! آخر مرة كان معايا وأنا بفطر.. {اسأل|اسألي} عم حسن.' : 'ماشي.. بس لو {عدّيت|عدّيتي} على عم حسن {اسأله|اسأليه}.. يمكن نسيته عنده.'); stGo('hammad', 1);
 }
 async function hammadCafe(nm) {
-  await say(G.name, 'يا عم حسن، {مشفتش|مشفتش} كشكول أزرق هنا؟ بتاع حماد.');
-  await say(nm, 'حماد اللي بياخد طعمية بالدين؟ آه.. نسيه على الترابيزة، وواحدة زميلتكم أخدته وقالت هتسيبه له على الدكة اللي جنب مبنى الحاسبات.'); ITEMS.book.on = true; stGo('hammad', 2);
+  await say(G.name, 'يا عم حسن، {مشفتش|مشفتش} كشكول أزرق هنا؟ بتاع §H.');
+  await say(nm, '§H {اللي بياخد|اللي بتاخد} طعمية بالدين؟ آه.. {نسيه|نسيته} على الترابيزة، وواحدة زميلتكم أخدته وقالت هتسيبه {له|لها} على الدكة اللي جنب مبنى الحاسبات.'); ITEMS.book.on = true; stGo('hammad', 2);
 }
 async function bookPick() {
-  const s = STO.hammad; G.busy = true; ITEMS.book.on = false; AU.ding(); const c = await choose('كشكول حماد 📘', 'أول صفحة مكتوب فيها: «لو ضاع رجّعه وليك عليّا غدوة — حماد».', ['{آخده|آخده} له زي ما هو', '{أصوّر|أصوّر} المحاضرات الأول 📸', '{أقلّب|أقلّب} فيه شوية']);
+  const s = STO.hammad; G.busy = true; ITEMS.book.on = false; AU.ding(); const c = await choose(gx('كشكول §H 📘'), 'أول صفحة مكتوب فيها: «لو ضاع رجّعه وليك عليّا غدوة — §H».', ['آخده {له|لها} زي ما هو', '{أصوّر|أصوّر} المحاضرات الأول 📸', '{أقلّب|أقلّب} فيه شوية']);
   if (c === 1) { s.v = 1; G.hint = 1; await fade(1, 300); await wait(250); await fade(0, 300); toast('صوّرت المحاضرات — هتنفعك في السؤال الجاي 💡', 'good'); }
-  else if (c === 2) { s.v = 2; await say('كشكول حماد 📘', 'بين الشرح والرسومات، سطر صغير في آخر صفحة: «خايف أشيل المادة دي تاني ومش عارف أقول لحد».'); }
+  else if (c === 2) { s.v = 2; await say(gx('كشكول §H 📘'), 'بين الشرح والرسومات، سطر صغير في آخر صفحة: «{خايف|خايفة} أشيل المادة دي تاني ومش {عارف|عارفة} أقول لحد».'); }
   G.busy = false; stGo('hammad', 3);
 }
 async function hammadBack(nm) {
-  const s = STO.hammad; await say(G.name, 'خد يا عم.. كشكولك أهو.'); await say(nm, 'لأ! بجد؟ {ده إنت أنقذت|ده إنتي أنقذتي} حياتي 😭');
-  if (s.v === 1) { const c = await choose(G.name, '...', ['{صوّرت|صوّرت} منه على فكرة، {متزعلش|متزعلش}', '(متقولش حاجة)']); if (c === 0) { await say(nm, 'هههه ولا يهمك، العلم للجميع. بس الغدوة عليك بقى!'); G.energy = Math.min(100, G.energy + 20); stEnd('hammad', 3, '{رجّعت الكشكول وصارحت حماد إنك صوّرت|رجّعتي الكشكول وصارحتي حماد إنك صوّرتي} منه — وضحكتوا عليها.'); } else { await say(nm, 'غدوتك عندي زي ما وعدت. {اتفضل|اتفضلي} الساندوتش ده.'); G.energy = Math.min(100, G.energy + 30); s.v = 3; stEnd('hammad', 1, '{رجّعت|رجّعتي} الكشكول، بس حماد عرف من الجروب إن حد صوّر منه.'); } }
-  else if (s.v === 2) { const c = await choose(G.name, '...', ['{بقولك|بقولك}.. ما تيجي نذاكر المادة دي سوا؟', 'خلّي بالك منه بقى']); if (c === 0) { await say(nm, '...{إنت قريت|إنتي قريتي} آخر صفحة؟'); await say(nm, 'والله كنت محتاج حد يقولها. كل يوم أحد بعد السكشن.. اتفقنا؟'); G.hint = 1; stEnd('hammad', 4, '{اتفقت إنت|اتفقتي إنتي} وحماد تذاكروا المادة الصعبة سوا كل أسبوع.'); } else { await say(nm, 'في عيني. {اتفضل|اتفضلي} الساندوتش اللي وعدت بيه.'); G.energy = Math.min(100, G.energy + 30); stEnd('hammad', 2, '{رجّعت|رجّعتي} الكشكول، بس {كنت عارف|كنتي عارفة} إن حماد شايل هم {ومقلتش|ومقلتيش}.'); } }
-  else { await say(nm, 'والوعد وعد.. غدوة على حسابي. {كل|كلي} ده لحد ما نروح.'); G.energy = Math.min(100, G.energy + 35); stEnd('hammad', 3, '{رجّعت|رجّعتي} لحماد كشكوله وعزمك على الغدا.'); }
+  const s = STO.hammad; await say(G.name, '{خد يا عم|خدي يا ستي}.. كشكولك أهو.'); await say(nm, 'لأ! بجد؟ {ده إنت أنقذت|ده إنتي أنقذتي} حياتي 😭');
+  if (s.v === 1) { const c = await choose(G.name, '...', ['{صوّرت|صوّرت} منه على فكرة، {متزعلش|متزعليش}', '({متقولش|متقوليش} حاجة)']); if (c === 0) { await say(nm, 'هههه ولا يهمك، العلم للجميع. بس الغدوة {عليك|عليكي} بقى!'); G.energy = Math.min(100, G.energy + 20); stEnd('hammad', 3, '{رجّعت الكشكول وصارحت §H إنك صوّرت|رجّعتي الكشكول وصارحتي §H إنك صوّرتي} منه — وضحكتوا عليها.'); } else { await say(nm, 'غدوتك عندي زي ما وعدت. {اتفضل|اتفضلي} الساندوتش ده.'); G.energy = Math.min(100, G.energy + 30); s.v = 3; stEnd('hammad', 1, '{رجّعت|رجّعتي} الكشكول، بس §H {عرف|عرفت} من الجروب إن حد صوّر منه.'); } }
+  else if (s.v === 2) { const c = await choose(G.name, '...', ['{بقولك|بقولك}.. ما تيجي نذاكر المادة دي سوا؟', 'خلّي بالك منه بقى']); if (c === 0) { await say(nm, '...{إنت قريت|إنتي قريتي} آخر صفحة؟'); await say(nm, 'والله كنت {محتاج|محتاجة} حد يقولها. كل يوم أحد بعد السكشن.. اتفقنا؟'); G.hint = 1; stEnd('hammad', 4, '{اتفقت إنت|اتفقتي إنتي} و§H تذاكروا المادة الصعبة سوا كل أسبوع.'); } else { await say(nm, 'في عيني. {اتفضل|اتفضلي} الساندوتش اللي وعدت بيه.'); G.energy = Math.min(100, G.energy + 30); stEnd('hammad', 2, '{رجّعت|رجّعتي} الكشكول، بس {كنت عارف|كنتي عارفة} إن §H {شايل|شايلة} هم {ومقلتش|ومقلتيش}.'); } }
+  else { await say(nm, 'والوعد وعد.. غدوة على حسابي. {كل|كلي} ده لحد ما نروح.'); G.energy = Math.min(100, G.energy + 35); stEnd('hammad', 3, '{رجّعت|رجّعتي} ل§H {كشكوله وعزمك|كشكولها وعزمتك} على الغدا.'); }
 }
 
 /* ---- 2. Bilal: the presentation ---- */
 async function talkBilal() {
-  const nm = 'بلال', s = STO.bilal; metF(nm);
+  const nm = STO.bilal.n, s = STO.bilal; metF(nm);
   if (!s.st) {
-    await say(nm, `يا ${G.name} {الحقني|الحقيني}! عندي بريزنتيشن بعد ساعة واللاب هيفصل، والشاحن نايم في البيت.`); const c = await choose(G.name, '...', ['{هتصرّفلك|هتصرّفلك} في شاحن', '{أجّل|أجّل} العرض وخلاص؟', 'ربنا معاك.. أنا {مستعجل|مستعجلة}']);
-    if (c === 2) { await say(nm, 'ماشي.. لو {لقيت|لقيتي} حد معاه شاحن أنا واقف هنا 😔'); return; } if (c === 1) await say(nm, 'أأجّل إيه؟ الدكتور قال اللي يغيب ياخد صفر.'); await say(nm, 'سمعت إن عم أبو جبل عنده شاحن في أوضة الأمن. بس هو مش بيدّي حاجة لحد بسهولة..'); stGo('bilal', 1);
+    await say(nm, `يا ${G.name} {الحقني|الحقيني}! عندي بريزنتيشن بعد ساعة واللاب هيفصل، والشاحن نايم في البيت.`); const c = await choose(G.name, '...', ['{هتصرّفلك|هتصرّفلك} في شاحن', '{أجّل|أجّلي} العرض وخلاص؟', 'ربنا {معاك|معاكي}.. أنا {مستعجل|مستعجلة}']);
+    if (c === 2) { await say(nm, 'ماشي.. لو {لقيت|لقيتي} حد معاه شاحن أنا {واقف|واقفة} هنا 😔'); return; } if (c === 1) await say(nm, 'أأجّل إيه؟ الدكتور قال اللي يغيب ياخد صفر.'); await say(nm, 'سمعت إن عم أبو جبل عنده شاحن في أوضة الأمن. بس هو مش بيدّي حاجة لحد بسهولة..'); stGo('bilal', 1);
   } else if (s.st === 2) {
     await say(nm, 'الشاحن! {إنت بطل|إنتي بطلة}. ثانية أوصّله.. تمام. طب {اسمعني|اسمعيني} بسرعة: أبدأ العرض إزاي؟'); let k = 0;
-    const a = await choose(nm, 'أول جملة تقترحها إيه؟', ['«مين فيكم اتأخر النهاردة بسبب المواصلات؟»', '«السلام عليكم، العرض أربعين سلايد»', '«أنا مش محضّر كويس بس هحاول»']); if (a === 0) { k++; await say(nm, 'حلوة! سؤال يخلّي القاعة كلها ترفع إيدها.'); } else await say(nm, a === 1 ? 'أربعين سلايد.. أنا نفسي هنام 😅 ماشي.' : 'هههه الصراحة راحة.. بس يمكن مش أول حاجة.');
-    const b = await choose(nm, 'ولو الدكتور سألني سؤال مش عارفه؟', ['أألّف أي كلام بثقة', '«مش متأكد، هراجعها وأرد على حضرتك»', 'أعمل نفسي مش سامع']); if (b === 1) { k++; await say(nm, 'صح.. أحسن من إني أغرق.'); } else await say(nm, 'أوكي.. ربنا يستر.'); G.busy = true;
-    await fade(1, 500); G.time = Math.min(17 * 60, G.time + 12); await wait(500); await fade(0, 500); s.v = k; await say(nm, k === 2 ? 'خلصت! ١٩ من ٢٠ والدكتور قال «عرض محترم» 🎉' : k === 1 ? 'خلصت.. ١٥ من ٢٠. كويسة جداً والله!' : 'عدّت.. ١١ من ٢٠. المهم إني منمتش صفر.'); await say(nm, '{خد الشاحن رجّعه|خدي الشاحن رجّعيه} لعم أبو جبل {وقوله|وقوليله} شكراً. ودي عليّا.. كوباية شاي وساندوتش.'); G.energy = Math.min(100, G.energy + 25); stGo('bilal', 3);
-  } else if (s.st === DONE) await say(nm, ['المرة الجاية هحضّر من بدري.. وعد 😅', 'لو {احتجت|احتجتي} سلايدز شكلها حلو أنا موجود.', 'اشتريت شاحن تاني بدل ما أتبهدل كده.'][Math.random() * 3 | 0]); else await say(nm, s.st === 1 ? 'عم أبو جبل واقف عند البوابة.. اللاب ٢٪ 😬' : 'الشاحن لازم يرجع لعم أبو جبل.');
+    const a = await choose(nm, 'أول جملة {تقترحها|تقترحيها} إيه؟', ['«مين فيكم اتأخر النهاردة بسبب المواصلات؟»', '«السلام عليكم، العرض أربعين سلايد»', '«أنا مش {محضّر|محضّرة} كويس بس هحاول»']); if (a === 0) { k++; await say(nm, 'حلوة! سؤال يخلّي القاعة كلها ترفع إيدها.'); } else await say(nm, a === 1 ? 'أربعين سلايد.. أنا نفسي هنام 😅 ماشي.' : 'هههه الصراحة راحة.. بس يمكن مش أول حاجة.');
+    const b = await choose(nm, 'ولو الدكتور سألني سؤال مش {عارفه|عارفاه}؟', ['أألّف أي كلام بثقة', '«مش {متأكد|متأكدة}، هراجعها وأرد على حضرتك»', 'أعمل نفسي مش {سامع|سامعة}']); if (b === 1) { k++; await say(nm, 'صح.. أحسن من إني أغرق.'); } else await say(nm, 'أوكي.. ربنا يستر.'); G.busy = true;
+    await fade(1, 500); G.time = Math.min(17 * 60, G.time + 12); await wait(500); await fade(0, 500); s.v = k; await say(nm, k === 2 ? 'خلصت! ١٩ من ٢٠ والدكتور قال «عرض محترم» 🎉' : k === 1 ? 'خلصت.. ١٥ من ٢٠. كويسة جداً والله!' : 'عدّت.. ١١ من ٢٠. المهم إني مخدتش صفر.'); await say(nm, '{خد الشاحن رجّعه|خدي الشاحن رجّعيه} لعم أبو جبل {وقوله|وقوليله} شكراً. ودي عليّا.. كوباية شاي وساندوتش.'); G.energy = Math.min(100, G.energy + 25); stGo('bilal', 3);
+  } else if (s.st === DONE) await say(nm, ['المرة الجاية هحضّر من بدري.. وعد 😅', 'لو {احتجت|احتجتي} سلايدز شكلها حلو أنا {موجود|موجودة}.', 'اشتريت شاحن تاني بدل ما أتبهدل كده.'][Math.random() * 3 | 0]); else await say(nm, s.st === 1 ? 'عم أبو جبل واقف عند البوابة.. اللاب ٢٪ 😬' : 'الشاحن لازم يرجع لعم أبو جبل.');
 }
 async function bilalGuard(nm) {
   const s = STO.bilal; if (s.st === 1) {
-    for (;;) { const c = await choose(G.name, '...', ['محتاجين شاحن لاب لبلال، عنده عرض {وهرجّعه|وهرجّعه} بعد ساعة', 'هات الشاحن بسرعة مفيش وقت!', '{أسيبلك|أسيبلك} الكارنيه ضمان وآخد الشاحن؟']); if (c === 1) { await say(nm, 'بالراحة كده.. «لو سمحت» الأول وبعدين نتكلم.'); continue; } await say(nm, c === 0 ? 'بلال ابن حلال. {خده|خديه}.. بس يرجع سليم.' : `الكارنيه خلّيه معاك يا ${G.sex === 'f' ? 'بنتي' : 'ابني'}، كلمتك كفاية. {خد|خدي} الشاحن.`); break; } stGo('bilal', 2);
-  } else { await say(G.name, 'الشاحن أهو يا عم أبو جبل، وبلال بيشكرك.'); await say(nm, 'كده الأدب. اللي بيرجّع الحاجة في ميعادها ياخدها كل مرة.'); stEnd('bilal', 2 + s.v, s.v === 2 ? '{لحقت بلال بالشاحن وظبطت|لحقتي بلال بالشاحن وظبطتي} له العرض — ١٩ من ٢٠.' : '{لحقت|لحقتي} بلال بالشاحن والعرض عدّى على خير.'); }
+    for (;;) { const c = await choose(G.name, '...', ['محتاجين شاحن لاب ل§B، {عنده|عندها} عرض، وهرجّعه بعد ساعة', 'هات الشاحن بسرعة مفيش وقت!', '{أسيبلك|أسيبلك} الكارنيه ضمان وآخد الشاحن؟']); if (c === 1) { await say(nm, 'بالراحة كده.. «لو سمحت» الأول وبعدين نتكلم.'); continue; } await say(nm, c === 0 ? '§B {ابن|بنت} حلال. {خده|خديه}.. بس يرجع سليم.' : `الكارنيه خلّيه {معاك|معاكي} يا ${G.sex === 'f' ? 'بنتي' : 'ابني'}، كلمتك كفاية. {خد|خدي} الشاحن.`); break; } stGo('bilal', 2);
+  } else { await say(G.name, 'الشاحن أهو يا عم أبو جبل، و§B {بيشكرك|بتشكرك}.'); await say(nm, 'كده الأدب. اللي بيرجّع الحاجة في ميعادها ياخدها كل مرة.'); stEnd('bilal', 2 + s.v, s.v === 2 ? '{لحقت §B بالشاحن وظبطت له|لحقتي §B بالشاحن وظبطتي لها} العرض — ١٩ من ٢٠.' : '{لحقت|لحقتي} §B بالشاحن والعرض عدّى على خير.'); }
 }
 
 /* ---- 3. Hamza: the wallet ---- */
 async function talkHamza() {
-  const nm = 'حمزة', s = STO.hamza; metF(nm);
+  const nm = STO.hamza.n, s = STO.hamza; metF(nm);
   if (!s.st) {
     await say(nm, '{بص|بصي} أنا لقيت إيه! محفظة واقعة ومحدش سأل عليها. فيها ٥٠٠ جنيه.'); const c = await choose(nm, 'نعمل إيه؟', ['نشوف فيها بطاقة ولا لأ', 'ندّيها للأمن', 'نفطر بيها ونقسم الباقي 😅']);
-    if (c === 0) { await say(nm, 'استنى.. بطاقة باسم «صابر عبدالعال». ده الراجل اللي واقف برّه البوابة مستني بنته!'); await say(nm, 'عندي سكشن دلوقتي.. {توديها له إنت|توديها له إنتي}؟ أنا واثق فيك.'); s.v = 1; stGo('hamza', 2); }
-    else if (c === 1) { await say(nm, 'معاك حق، ده الصح. {خدها|خديها} لعم أبو جبل.'); s.v = 1; stGo('hamza', 1); }
-    else { await say(nm, 'تصدّق.. لأ، ثانية. مش مرتاح للموضوع ده.'); const d = await choose(nm, '{إنت شايف|إنتي شايفة} إيه؟', ['عندك حق.. نرجّعها لصاحبها', 'خلاص يا عم هات نصيبي']); if (d === 0) { await say(nm, 'كده أحسن. فيها بطاقة: «صابر عبدالعال».. اللي واقف برّه البوابة!'); s.v = 1; stGo('hamza', 2); } else { G.money += 250; toast('خدت ٢٥٠ جنيه.. مش فلوسك', ''); s.v = 2; await say(nm, '...ماشي. بس أنا مش هنام النهاردة.'); stGo('hamza', 3); } }
-  } else if (s.st === DONE) await say(nm, s.pts > 1 ? ['الدعوة اللي عم صابر دعاها لنا دي بفلوس الدنيا.', 'أنا من النهاردة أي حاجة ألاقيها هرجّعها على طول.'][Math.random() * 2 | 0] : 'لسه بفكر في الموضوع ده..'); else await say(nm, s.st === 3 ? 'بقول لك إيه.. أنا نصي معايا أهو. نرجّعهم؟ عم صابر لسه واقف برّه.' : 'وصّلتها؟ طمّنّي.');
+    if (c === 0) { await say(nm, '{استنى|استني}.. بطاقة باسم «صابر عبدالعال». ده الراجل اللي واقف برّه البوابة مستني بنته!'); await say(nm, 'عندي سكشن دلوقتي.. {توديها له إنت|توديها له إنتي}؟ أنا {واثق فيك|واثقة فيكي}.'); s.v = 1; stGo('hamza', 2); }
+    else if (c === 1) { await say(nm, '{معاك|معاكي} حق، ده الصح. {خدها|خديها} لعم أبو جبل.'); s.v = 1; stGo('hamza', 1); }
+    else { await say(nm, '{تصدّق|تصدّقي}.. لأ، ثانية. مش {مرتاح|مرتاحة} للموضوع ده.'); const d = await choose(nm, '{إنت شايف|إنتي شايفة} إيه؟', ['عندك حق.. نرجّعها لصاحبها', 'خلاص {يا عم هات|يا ستي هاتي} نصيبي']); if (d === 0) { await say(nm, 'كده أحسن. فيها بطاقة: «صابر عبدالعال».. اللي واقف برّه البوابة!'); s.v = 1; stGo('hamza', 2); } else { G.money += 250; toast('{خدت|خدتي} ٢٥٠ جنيه.. مش فلوسك', ''); s.v = 2; await say(nm, '...ماشي. بس أنا مش هنام النهاردة.'); stGo('hamza', 3); } }
+  } else if (s.st === DONE) await say(nm, s.pts > 1 ? ['الدعوة اللي عم صابر دعاها لنا دي بفلوس الدنيا.', 'أنا من النهاردة أي حاجة ألاقيها هرجّعها على طول.'][Math.random() * 2 | 0] : 'لسه بفكر في الموضوع ده..'); else await say(nm, s.st === 3 ? 'بقول لك إيه.. أنا نصي معايا أهو. نرجّعهم؟ عم صابر لسه واقف برّه.' : '{وصّلتها؟ طمّنّي|وصّلتيها؟ طمّنيني}.');
 }
 async function hamzaGuard(nm) { await say(G.name, 'لقينا المحفظة دي عند الكافيتريا يا عم أبو جبل.'); await say(nm, `${G.sex === 'f' ? 'بنت أصول' : 'ابن أصول'}. وريني.. صابر عبدالعال؟ ده واقف برّه من الصبح مستني بنته. {ودّيهاله|ودّيهاله} بإيدك، هيفرح.`); stGo('hamza', 2); }
 async function hamzaSaber(nm) {
-  const s = STO.hamza; if (s.st === 3) { const c = await choose(G.name, '...', ['يا حاج.. دي فلوسك. إحنا لقينا المحفظة {وغلطت|وغلطت}', '(امشي من غير ما تتكلم)']); if (c === 1) return; const back = Math.min(G.money, 250); G.money -= back; toast(`رجّعت ${back} جنيه`); await say(nm, 'دي مصاريف بنتي للترم..'); await say(nm, 'اللي يغلط ويرجع أحسن من اللي ميغلطش ويتكبّر. ربنا يسامحك يا ' + (G.sex === 'f' ? 'بنتي' : 'ابني') + '.'); stEnd('hamza', 2, '{غلطت|غلطتي} في الأول، بس {رجعت|رجعتي} لعم صابر {واعترفت|واعترفتي}.'); return; }
-  await say(G.name, 'يا حاج، المحفظة دي بتاعتك؟'); await say(nm, 'محفظتي! يا ' + (G.sex === 'f' ? 'بنتي' : 'ابني') + ' دي فيها مصاريف الترم.. أنا كنت هقع من طولي.'); const c = await choose(nm, '{خد|خدي} الخمسين دي بالله عليك.', ['مستحيل يا حاج، دي أمانة', 'شكراً يا حاج (خد الخمسين)']);
-  if (c === 0) { await say(nm, 'ربنا ينجّحك ويوقّفلك ولاد الحلال زي ما وقفت لي.'); stEnd('hamza', 4, '{رجّعت المحفظة لعم صابر ورفضت|رجّعتي المحفظة لعم صابر ورفضتي} المكافأة — ودعالك من قلبه.'); } else { G.money += 50; await say(nm, 'حلال عليك.. وربنا ينجّحك.'); stEnd('hamza', 3, '{رجّعت المحفظة لعم صابر وأخدت|رجّعتي المحفظة لعم صابر وأخدتي} مكافأة ٥٠ جنيه.'); }
+  const s = STO.hamza; if (s.st === 3) { const c = await choose(G.name, '...', ['يا حاج.. دي فلوسك. إحنا لقينا المحفظة {وغلطت|وغلطت}', '(امشي من غير ما {تتكلم|تتكلمي})']); if (c === 1) return; const back = Math.min(G.money, 250); G.money -= back; toast(`رجّعت ${back} جنيه`); await say(nm, 'دي مصاريف بنتي للترم..'); await say(nm, 'اللي يغلط ويرجع أحسن من اللي ميغلطش ويتكبّر. ربنا يسامحك يا ' + (G.sex === 'f' ? 'بنتي' : 'ابني') + '.'); stEnd('hamza', 2, '{غلطت|غلطتي} في الأول، بس {رجعت|رجعتي} لعم صابر {واعترفت|واعترفتي}.'); return; }
+  await say(G.name, 'يا حاج، المحفظة دي بتاعتك؟'); await say(nm, 'محفظتي! يا ' + (G.sex === 'f' ? 'بنتي' : 'ابني') + ' دي فيها مصاريف الترم.. أنا كنت هقع من طولي.'); const c = await choose(nm, '{خد|خدي} الخمسين دي بالله عليك.', ['مستحيل يا حاج، دي أمانة', 'شكراً يا حاج ({خد|خدي} الخمسين)']);
+  if (c === 0) { await say(nm, 'ربنا ينجّحك ويوقّفلك ولاد الحلال زي ما {وقفت|وقفتي} لي.'); stEnd('hamza', 4, '{رجّعت المحفظة لعم صابر ورفضت|رجّعتي المحفظة لعم صابر ورفضتي} المكافأة — ودعالك من قلبه.'); } else { G.money += 50; await say(nm, 'حلال {عليك|عليكي}.. وربنا ينجّحك.'); stEnd('hamza', 3, '{رجّعت المحفظة لعم صابر وأخدت|رجّعتي المحفظة لعم صابر وأخدتي} مكافأة ٥٠ جنيه.'); }
 }
 
 /* ---- 4. Rabie and Hammad: peace before the match ---- */
 async function talkRabie() {
-  const nm = 'ربيع', s = STO.rabie; metF(nm);
+  const nm = STO.rabie.n, s = STO.rabie; metF(nm);
   if (!s.st) {
     if (G.quest < 4) { await say(nm, 'أهلاً.. معلش مش في المود النهاردة. {كلمني|كلميني} بعدين.'); return; }
-    await say(nm, 'أنا مش لاعب النهاردة. حماد قال قدام الناس كلها إني السبب في خسارة الماتش اللي فات.'); const c = await choose(G.name, '...', ['أكيد مكانش يقصد، {هكلّمه|هكلّمه}', 'بصراحة.. هو عنده حق؟ 😅', 'خلاص {انسى|انسى} الموضوع']); await say(nm, c === 0 ? '{كلّمه|كلّميه} لو {عايز|عايزة}.. بس أنا مش هبدأ.' : c === 1 ? '{شفت؟ حتى إنت|شفتي؟ حتى إنتي}! ..طيب يمكن اتأخرت في الرجوع مرتين. تلاتة. بس يقولهالي لوحدنا.' : 'أنسى إيه؟ دول كانوا أربعين واحد!'); stGo('rabie', 1);
+    await say(nm, 'أنا مش {لاعب|لاعبة} النهاردة. §H {قال|قالت} قدام الناس كلها إني السبب في خسارة الماتش اللي فات.'); const c = await choose(G.name, '...', ['أكيد {مكانش يقصد، هكلّمه|مكانتش تقصد، هكلّمها}', 'بصراحة.. {هو عنده|هي عندها} حق؟ 😅', 'خلاص {انسى|انسي} الموضوع']); await say(nm, c === 0 ? '{كلّمه لو عايز|كلّميها لو عايزة}.. بس أنا مش هبدأ.' : c === 1 ? '{شفت؟ حتى إنت|شفتي؟ حتى إنتي}! ..طيب يمكن اتأخرت في الرجوع مرتين. تلاتة. بس {يقولهالي|تقولهالي} لوحدنا.' : 'أنسى إيه؟ دول كانوا أربعين {واحد|واحدة}!'); stGo('rabie', 1);
   } else if (s.st === 2) {
-    if (s.v === 1) { await say(nm, 'يعني قال كده؟ خلاص.. أنا مش داخل الملعب ده تاني.'); const c = await choose(G.name, '...', ['ثانية.. أنا اللي نقلت الكلام غلط، هو معترف إنه غلطان', 'زي ما تحب']); if (c === 1) { stEnd('rabie', 0, 'الكلام اتنقل غلط، وربيع ملعبش.'); return; } await say(nm, 'كنت {هتولّعها|هتولّعيها}.. بس شكراً إنك {قلت|قلتي} الحقيقة.'); s.v = 0; }
-    const c = await choose(nm, 'طب هو قال إيه بالظبط؟', ['قال إنه غلط ومستنيك في الملعب', 'تعالوا نشرب شاي عند عم حسن وتتصافوا (−١٦ ج)']);
-    if (c === 1 && G.money >= 16) { G.busy = true; G.money -= 16; toast('اتنين شاي (−١٦ ج)'); await fade(1, 500); G.time = Math.min(17 * 60, G.time + 10); await wait(500); await fade(0, 500); await say('حماد', 'حقك عليّا يا ربيع.. كنت متنرفز وقلتها قدام الناس، وده غلط.'); if (s.v === 2) await say('حماد', `بس ثانية.. ${G.name} قالّي إنك إنت اللي آسف! 😂`); await say(nm, 'خلاص يا عم صافي يا لبن. بس تسيبلي الجناح الشمال.'); stEnd('rabie', 4, '{صالحت|صالحتي} ربيع على حماد حوالين كوباية شاي، ولعب معاكم.'); }
-    else { if (c === 1) await say(nm, 'محفظتك فاضية {يا بطل|يا بطلة} 😄 خلاص هنروح على الملعب على طول.'); await say(nm, 'لو هو معترف يبقى خلاص. قوله يحجزلي الجناح الشمال.'); stEnd('rabie', 3, '{وصّلت|وصّلتي} اعتذار حماد لربيع، ورجع يلعب.'); } G.rabie = true;
-  } else if (s.st === DONE) await say(nm, G.rabie ? ['النهاردة هرجع أدافع.. وعد.', 'حماد ده قلبه أبيض والله.', 'الجناح الشمال محجوز.'][Math.random() * 3 | 0] : 'مش عايز أتكلم في الموضوع ده.'); else await say(nm, 'كلّمت حماد؟');
+    if (s.v === 1) { await say(nm, 'يعني {قال|قالت} كده؟ خلاص.. أنا مش {داخل|داخلة} الملعب ده تاني.'); const c = await choose(G.name, '...', ['ثانية.. أنا اللي نقلت الكلام غلط، {هو معترف إنه غلطان|هي معترفة إنها غلطانة}', 'زي ما {تحب|تحبي}']); if (c === 1) { stEnd('rabie', 0, 'الكلام اتنقل غلط، و§R {ملعبش|ملعبتش}.'); return; } await say(nm, '{كنت هتولّعها|كنتي هتولّعيها}.. بس شكراً إنك {قلت|قلتي} الحقيقة.'); s.v = 0; }
+    const c = await choose(nm, 'طب {هو قال|هي قالت} إيه بالظبط؟', ['{قال إنه غلط ومستنيك|قالت إنها غلطت ومستنياكي} في الملعب', 'تعالوا نشرب شاي عند عم حسن وتتصافوا (−١٦ ج)']);
+    if (c === 1 && G.money >= 16) { G.busy = true; G.money -= 16; toast('اتنين شاي (−١٦ ج)'); await fade(1, 500); G.time = Math.min(17 * 60, G.time + 10); await wait(500); await fade(0, 500); await say(STO.hammad.n, 'حقك عليّا يا §R.. كنت {متنرفز|متنرفزة} وقلتها قدام الناس، وده غلط.'); if (s.v === 2) await say(STO.hammad.n, `بس ثانية.. ${G.name} {قالّي إنك إنت اللي آسف|قالتلي إنك إنتي اللي آسفة}! 😂`); await say(nm, 'خلاص {يا عم|يا ستي} صافي يا لبن. بس {تسيبلي|تسيبيلي} الجناح الشمال.'); stEnd('rabie', 4, '{صالحت|صالحتي} §R على §H حوالين كوباية شاي، {ولعب|ولعبت} معاكم.'); }
+    else { if (c === 1) await say(nm, 'محفظتك فاضية {يا بطل|يا بطلة} 😄 خلاص هنروح على الملعب على طول.'); await say(nm, 'لو {هو معترف|هي معترفة} يبقى خلاص. {قوله يحجزلي|قوليلها تحجزلي} الجناح الشمال.'); stEnd('rabie', 3, '{وصّلت|وصّلتي} اعتذار §H ل§R، {ورجع يلعب|ورجعت تلعب}.'); } G.rabie = true;
+  } else if (s.st === DONE) await say(nm, G.rabie ? ['النهاردة هرجع أدافع.. وعد.', '§H {ده قلبه|دي قلبها} أبيض والله.', 'الجناح الشمال محجوز.'][Math.random() * 3 | 0] : 'مش {عايز|عايزة} أتكلم في الموضوع ده.'); else await say(nm, '{كلّمت|كلّمتي} §H؟');
 }
 async function rabieHammad(nm) {
-  const s = STO.rabie; await say(G.name, 'ربيع زعلان منك على كلام الماتش اللي فات.'); await say(nm, 'أنا كنت متنرفز.. وهو كمان ساب الملعب ومشي! بس.. آه، مكانش ينفع أقولها قدام الناس.'); const c = await choose(G.name, '...', ['كلمة حلوة منك تخلّص الموضوع', 'هو قال عليك كلام وحش على فكرة', 'هو قالّي إنه آسف (كدبة بيضا)']);
-  if (c === 0) { s.v = 0; await say(nm, 'خلاص {قوله|قوليله} إني غلطان، ومستنيه في الملعب.'); } else if (c === 1) { s.v = 1; await say(nm, 'والله؟ يبقى خليه مكانه.. مش محتاجينه.'); } else { s.v = 2; await say(nm, 'بجد؟ ربيع قال آسف؟ دي حاجة تتكتب في التاريخ. خلاص مستنيه.'); } stGo('rabie', 2);
+  const s = STO.rabie; await say(G.name, '§R {زعلان منك|زعلانة منك} على كلام الماتش اللي فات.'); await say(nm, 'أنا كنت {متنرفز.. وهو كمان ساب الملعب ومشي|متنرفزة.. وهي كمان سابت الملعب ومشيت}! بس.. آه، مكانش ينفع أقولها قدام الناس.'); const c = await choose(G.name, '...', ['كلمة حلوة منك تخلّص الموضوع', '{هو قال عليك|هي قالت عليكي} كلام وحش على فكرة', '{هو قالّي إنه آسف|هي قالتلي إنها آسفة} (كدبة بيضا)']);
+  if (c === 0) { s.v = 0; await say(nm, 'خلاص {قوله إني غلطان، ومستنيه|قوليلها إني غلطانة، ومستنياها} في الملعب.'); } else if (c === 1) { s.v = 1; await say(nm, 'والله؟ يبقى {خليه مكانه.. مش محتاجينه|خليها مكانها.. مش محتاجينها}.'); } else { s.v = 2; await say(nm, 'بجد؟ §R {قال آسف|قالت آسفة}؟ دي حاجة تتكتب في التاريخ. خلاص {مستنيه|مستنياها}.'); } stGo('rabie', 2);
 }
 
 /* story lines that belong to people of the main day. true: the talk is over */
@@ -2576,7 +2585,7 @@ function storyPage() {
 }
 
 /* After a few minutes of play the in-game phone rings once with a message from the maker of the game and links to his accounts. While it is open G.phone is 6. */
-const FOL = { t: 0, calm: 0, at: 240, done: false, el: null, t0: 0 };
+const FOL = { t: 0, calm: 0, at: 90, done: false, el: null, t0: 0 };
 const FOL_CSS = `#fol{position:fixed;inset:0;z-index:28;pointer-events:none;font-family:Cairo,sans-serif;direction:rtl}
 #fol *{box-sizing:border-box}
 #fol .p{position:absolute;left:26px;bottom:-14px;width:308px;background:#0c0d11;border-radius:38px 38px 0 0;padding:11px 11px 0;box-shadow:0 20px 70px rgba(0,0,0,.6),inset 0 0 0 2px #3a3d46;pointer-events:auto;transition:transform .42s cubic-bezier(.2,.9,.25,1);animation:folin .5s cubic-bezier(.2,.9,.25,1)}
@@ -2673,7 +2682,8 @@ function showDlg() {
 }
 function pickDlg(i) { const d = G.dlg; if (!d || G.paused) return; if (performance.now() - d.at < 180) return; if (d.opts) { if (i < 0 || i >= d.opts.length) return; } G.dlg = null; $('dialog').classList.remove('on'); document.body.classList.remove('dlg'); AU.ui(); d.res(i); }
 /* {m|f} follows the player, [m|f] follows the speaker */
-function gx(t, sp) { return String(t).replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, m, f) => G.sex === 'f' ? f : m).replace(/\[([^|\[\]]*)\|([^\[\]]*)\]/g, (_, m, f) => (sp || G.sex) === 'f' ? f : m); }
+const FRK = { H: 'hammad', B: 'bilal', Z: 'hamza', R: 'rabie' }; // §H §B §Z §R in a text: the names of the four friends
+function gx(t, sp) { return String(t).replace(/§([HBZR])/g, (_, k) => STO[FRK[k]].n).replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, m, f) => G.sex === 'f' ? f : m).replace(/\[([^|\[\]]*)\|([^\[\]]*)\]/g, (_, m, f) => (sp || G.sex) === 'f' ? f : m); }
 function say(name, text, sp) { text = gx(text, sp); return new Promise(res => { G.dlg = { name, text, opts: null, res }; showDlg(); }); }
 function choose(name, text, opts) { text = gx(text); opts = opts.map(o => gx(o)); return new Promise(res => { G.dlg = { name, text, opts, res }; showDlg(); }); }
 function setQuestUI() {
@@ -2688,10 +2698,10 @@ const QUESTS = [
   { text: () => '{ادخل|ادخلي} من البوابة — {ورّي|ورّي} الكارنيه لعم أبو جبل', pos: () => W.poi.guard },
   { text: () => `{احضر|احضري} محاضرة «${G.dept.course}» الساعة ٩:٠٠ في مدرج ${W.bld[G.dept.bld].name} — {اقعد|اقعدي} على أي مقعد فاضي`, pos: () => W.bld[G.dept.bld].hallDoor },
   { text: () => 'بريك! {روح افطر|روحي افطري} من الكافيتريا (البرجولة ورا المباني)', pos: () => W.poi.cafeFront },
-  { text: () => '{صاحبك|زميلك} حماد واقف عند البرجولة — {روح سلّم|روحي سلّمي} عليه', pos: () => [G.karim.x, 0, G.karim.z] },
+  { text: () => '{صاحبك|صاحبتك} §H {واقف|واقفة} عند البرجولة — {روح سلّم عليه|روحي سلّمي عليها}', pos: () => [G.karim.x, 0, G.karim.z] },
   { text: () => '{هات|هاتي} إفادة القيد من شؤون الطلبة في المبنى الإداري', pos: () => W.poi.affairsFront },
   { text: () => `{احضر|احضري} السكشن العملي في ${G.dept.labName} (${W.bld[G.dept.bld].name}) — {اقعد|اقعدي} قدام أي جهاز`, pos: () => W.bld[G.dept.bld].labDoor },
-  { text: () => 'ماتش الكورة! {قابل|قابلي} حماد عند مدخل الملعب', pos: () => W.poi.pitchEntry },
+  { text: () => 'ماتش الكورة! {قابل|قابلي} §H عند مدخل الملعب', pos: () => W.poi.pitchEntry },
   { text: () => 'اليوم خلص — {سلّم|سلّمي} على عم أبو جبل عند البوابة {وروّح|وروّحي}', pos: () => W.poi.guard }
 ];
 
@@ -2721,7 +2731,7 @@ async function talkGuard(n) {
   }
 }
 async function quizAsk(nm, q) {
-  let A2 = q.a, map = null; if (G.hint) { G.hint = 0; const w = q.a.map((_, k) => k).filter(k => k !== q.c), keep = w[(Math.random() * w.length) | 0]; map = [q.c, keep].sort((a, b) => a - b); A2 = map.map(k => q.a[k]); toast('💡 افتكرت الموضوع ده من كشكول حماد — اتشالت إجابتين غلط', 'good'); }
+  let A2 = q.a, map = null; if (G.hint) { G.hint = 0; const w = q.a.map((_, k) => k).filter(k => k !== q.c), keep = w[(Math.random() * w.length) | 0]; map = [q.c, keep].sort((a, b) => a - b); A2 = map.map(k => q.a[k]); toast('💡 افتكرت الموضوع ده من كشكول §H — اتشالت إجابتين غلط', 'good'); }
   let i = await choose(nm, q.q, A2); if (map) i = map[i]; G.quizN++;
   if (i === q.c) { G.quizOk++; AU.ding(); await say(nm, 'برافو {عليك|عليكي}! إجابة صح. 👏'); }
   else { AU.bad(); await say(nm, `لأ يا ${G.name}.. الإجابة الصح: «${q.a[q.c]}». {ركّز|ركّزي} معايا.`); }
@@ -2750,7 +2760,7 @@ async function talkCafe() {
   await say(nm, '{أؤمر يا كابتن.. تاخد|أؤمري يا آنسة.. تاخدي} إيه؟');
   let bought = 0;
   for (;;) {
-    const c = await choose(nm, `معاك ${G.money} جنيه. {تطلب|تطلبي} إيه؟`, items.map(i => `${i[0]} — ${i[1]} ج`).slice(0, 4).concat(['خلاص كده، شكراً']));
+    const c = await choose(nm, `{معاك|معاكي} ${G.money} جنيه. {تطلب|تطلبي} إيه؟`, items.map(i => `${i[0]} — ${i[1]} ج`).slice(0, 4).concat(['خلاص كده، شكراً']));
     if (c === 4) break; const it = items[c];
     if (G.money < it[1]) { await say(nm, 'الفلوس مش مكفّية يا {ابني|بنتي}.. خليها عليّا المرة دي؟ لأ بهزر 😄'); continue; }
     G.money -= it[1]; G.energy = Math.min(100, G.energy + it[2]); bought++; AU.ding(); toast(`اشتريت ${it[0]} (−${it[1]} ج)`, 'good');
@@ -2761,19 +2771,19 @@ async function talkCafe() {
 }
 function karimToPitch() { const k = G.karim; if (k.st === 'pitch' || k.st === 'match') return; k.st = 'pitch'; k.wp = null; k.x = W.poi.pitchEntry[0] - 2.2; k.z = W.poi.pitchEntry[2] + 0.6; k.yaw = 0.4; k.amp = 0; }
 async function talkKarim() {
-  const nm = 'حماد'; if (await storyTalk('hammad', nm)) return;
+  const nm = STO.hammad.n; if (await storyTalk('hammad', nm)) return;
   if (G.quest === 3) {
     await say(nm, `${G.name}! فينك {يا عم |}من الصبح؟ المحاضرة كانت عاملة إزاي؟`);
-    const c = await choose(G.name, '...', ['تمام، الدكتور سأل وجاوبت', 'نمت نص المحاضرة بصراحة', 'إنت اللي فينك؟ مجتش ليه؟']);
+    const c = await choose(G.name, '...', ['تمام، الدكتور سأل وجاوبت', 'نمت نص المحاضرة بصراحة', '{إنت اللي فينك؟ مجتش|إنتي اللي فينك؟ مجيتيش} ليه؟']);
     await say(nm, c === 0 ? '{جامد يا عم الدحّيح|جامدة يا دحّيحة}!' : c === 1 ? 'هههه طبيعي.. المهم الحضور اتسجّل.' : 'راحت عليّا نومة.. هحضر السكشن بقى.');
-    await say(nm, 'بقولك.. بعد السكشن في ماتش في الملعب، ناقصنا {واحد. هتيجي؟ أنا هستناك|حد. بتلعبي كورة؟ تعالي.. هستناكي} هناك.');
+    await say(nm, 'بقولك.. بعد السكشن في {ماتش في الملعب، ناقصنا واحد. هتيجي؟ أنا هستناك|ماتش بنات في الملعب، ناقصنا واحدة. هتيجي؟ أنا هستناكي} هناك.');
     await say(nm, 'بس الأول {عدّي على شؤون الطلبة هات|عدّي على شؤون الطلبة هاتي} إفادة القيد، مطلوبة منّا كلنا الأسبوع ده.');
     await hammadLost(nm); metF(nm);
     G.karim.st = 'toPitch'; G.karim.wp = [[15, -41.5], [21.6, -37.6], [30, -37.3], [W.poi.pitchEntry[0] - 2.2, W.poi.pitchEntry[2] + 0.6]]; nextQuest(4);
   } else if (G.quest === 6) {
     if (G.karim.st === 'toPitch') G.karim.st = 'pitch';
     await say(nm, '{جيت أهو|جيتي أهو}! يلا بينا.. إحنا الفريق الأصفر وبنهاجم على الجون اللي ناحية اليمين.');
-    const c = await choose(nm, 'جاهز؟ الماتش دقيقتين ونص.', ['يلا نلعب!', 'استنى شوية']);
+    const c = await choose(nm, '{جاهز|جاهزة}؟ الماتش دقيقتين ونص.', ['يلا نلعب!', '{استنى|استني} شوية']);
     if (c === 0) await startMatch();
   } else if (FB.match) { /* playing */ }
   else { const l = ['الملعب ده أحلى حاجة في الكلية والله.', '{متنساش|متنسيش} الشيت.. آخر ميعاد الخميس.', '{تيجي|تيجي} نلعب تاني؟ {كلّمني وقت ما تحب|كلّميني وقت ما تحبي} وأنا عند الملعب.']; await say(nm, l[(Math.random() * 3) | 0]); if (G.quest >= 7 && G.karim.st === 'pitch') { const c = await choose(nm, 'ماتش تاني؟', ['يلا!', 'لأ كفاية']); if (c === 0) await startMatch(); } }
@@ -2782,7 +2792,7 @@ async function talkAffairs() {
   const nm = 'مدام سهير — شؤون الطلبة';
   if (G.quest === 4) {
     await say(G.name, 'صباح الخير يا مدام، كنت {عايز|عايزة} إفادة قيد لو سمحتي.');
-    await say(nm, 'صباح النور. معاك الكارنيه؟');
+    await say(nm, 'صباح النور. {معاك|معاكي} الكارنيه؟');
     await showCarnet(1800);
     await say(nm, `${G.name}.. ${G.dept.name}.. تمام. محتاجة طابع بخمسة جنيه.`);
     const c = await choose(G.name, '...', ['اتفضلي الخمسة جنيه', 'هو مش ممكن من غير طابع؟']);
@@ -2819,7 +2829,7 @@ function openPhone(tab, scripted) {
   G.phone = tab || 1; const p = $('phone'); p.classList.add('on');
   for (let i = 1; i <= 5; i++) { $('ptab' + i).classList.toggle('on', i === G.phone); $('pp' + i).classList.toggle('on', i === G.phone); } if (G.phone === 5) storyPage();
   if (G.phone === 2) {
-    const d = G.dept, done = i => G.quest > i, rows = [['٩:٠٠ ص', `محاضرة ${d.course} — المدرج`, done(1)], ['١٠:٣٠ ص', 'بريك وفطار', done(2)], ['١١:٠٠ ص', 'شؤون الطلبة — إفادة القيد', done(4)], ['١١:٣٠ ص', `سكشن عملي — ${d.labName}`, done(5)], ['١:٠٠ م', 'ماتش مع حماد', done(6)]];
+    const d = G.dept, done = i => G.quest > i, rows = [['٩:٠٠ ص', `محاضرة ${d.course} — المدرج`, done(1)], ['١٠:٣٠ ص', 'بريك وفطار', done(2)], ['١١:٠٠ ص', 'شؤون الطلبة — إفادة القيد', done(4)], ['١١:٣٠ ص', `سكشن عملي — ${d.labName}`, done(5)], ['١:٠٠ م', gx('ماتش مع §H'), done(6)]];
     $('sched').innerHTML = rows.map(r => `<div class="${r[2] ? 'done' : ''}"><b>${r[0]}</b><span>${r[1]}</span><i>${r[2] ? '✔' : ''}</i></div>`).join('');
   }
   if (G.phone === 3) { const cv = $('bigmap'), T = drawMap(cv, 300, 1.95, true), x = cv.getContext('2d'), Q = QUESTS[G.quest]; if (Q) { const t = Q.pos(), q = T(t[0], t[2]); x.fillStyle = '#ffd400'; x.strokeStyle = '#222'; x.lineWidth = 2; x.beginPath(); x.arc(q[0], q[1], 6, 0, 7); x.fill(); x.stroke(); } const q = T(G.p.x, G.p.z); x.fillStyle = '#e8291c'; x.strokeStyle = '#fff'; x.beginPath(); x.arc(q[0], q[1], 5.5, 0, 7); x.fill(); x.stroke(); }
@@ -2840,7 +2850,7 @@ async function startMatch() {
   G.busy = true; await fade(1, 500);
   const p = G.p; p.x = PITCH.x - 4; p.z = PITCH.z + 2.5; p.yaw = p.camYaw = Math.PI / 2; p.by = Math.PI / 2; p.pitch = -0.12; p.vx = p.vz = 0;
   for (const f of FB.pl) { f.x = PITCH.x + f.home[0]; f.z = PITCH.z + f.home[1]; f.fvx = f.fvz = 0; }
-  const k = G.karim; k.st = 'match'; k.team = 0; k.role = 'f'; k.home = [-7, -2.5]; k.x = PITCH.x - 7; k.z = PITCH.z - 2.5; k.fvx = k.fvz = 0; dress(k, 'm301', KITS[0]); if (FB.pl.indexOf(k) < 0) FB.pl.push(k); if (G.rabie) { const q = FR.rabie; Object.assign(q, { kind: 'fb', team: 0, role: 'f', home: [-10, 2.5], x: PITCH.x - 10, z: PITCH.z + 2.5, fvx: 0, fvz: 0 }); dress(q, 'm301', KITS[0]); if (FB.pl.indexOf(q) < 0) FB.pl.push(q); toast('ربيع معاكم في الفريق 💪', 'good'); }
+  const k = G.karim; k.st = 'match'; k.team = 0; k.role = 'f'; k.home = [-7, -2.5]; k.x = PITCH.x - 7; k.z = PITCH.z - 2.5; k.fvx = k.fvz = 0; kit(k, 0); if (FB.pl.indexOf(k) < 0) FB.pl.push(k); if (G.rabie) { const q = FR.rabie; Object.assign(q, { kind: 'fb', team: 0, role: 'f', home: [-10, 2.5], x: PITCH.x - 10, z: PITCH.z + 2.5, fvx: 0, fvz: 0 }); kit(q, 0); if (FB.pl.indexOf(q) < 0) FB.pl.push(q); toast('§R معاكم في الفريق 💪', 'good'); }
   fbReset(); FB.pause = 3.2; FB.match = { t: 150, score: [0, 0] }; G.clockRun = false; $('score').classList.add('on'); updScore();
   await fade(0, 500); G.busy = false; toast((G.touch ? 'زرار ⚽ = شوط · {اجري|اجري} على الكورة عشان {تراوغ|تراوغي}' : 'كليك شمال = شوط · {اجري|اجري} على الكورة عشان {تراوغ|تراوغي}')); await wait(900); toast('٣'); await wait(700); toast('٢'); await wait(700); toast('١'); await wait(700); AU.whistle(1); toast('يلا! ⚽', 'good');
 }
@@ -2848,10 +2858,10 @@ async function endMatch() {
   const m = FB.match; FB.match = null; AU.whistle(3); G.busy = true; $('score').classList.remove('on');
   G.matchRes = m.score[0] > m.score[1] ? 'w' : m.score[0] === m.score[1] ? 'd' : 'l'; G.matchScore = `${m.score[0]} – ${m.score[1]} ${G.matchRes === 'w' ? '(فوز)' : G.matchRes === 'd' ? '(تعادل)' : '(خسارة)'}`;
   await wait(900);
-  const k = G.karim; k.st = 'pitch'; dress(k, 'm301', null); if (G.rabie) { const q = FR.rabie, j = FB.pl.indexOf(q); if (j >= 0) FB.pl.splice(j, 1); Object.assign(q, { kind: 'friend', x: W.poi.pitchEntry[0] - 3.8, z: W.poi.pitchEntry[2] + 0.9, yaw: 0.8, amp: 0, act: null }); dress(q, 'm301', null); } const i = FB.pl.indexOf(k); if (i >= 0) FB.pl.splice(i, 1); k.x = W.poi.pitchEntry[0] - 2.2; k.z = W.poi.pitchEntry[2] + 0.6; k.amp = 0;
-  await say('حماد', G.matchRes === 'w' ? `كسبنا ${m.score[0]}–${m.score[1]}! {إنت طلعت لعّيب|إنتي طلعتي لعّيبة} يا ${G.name} 🔥` : G.matchRes === 'd' ? `تعادل ${m.score[0]}–${m.score[1]}.. ماتش حلو برضه.` : `خسرنا ${m.score[0]}–${m.score[1]}.. المرة الجاية نعوّضها.`);
+  const k = G.karim; k.st = 'pitch'; kit(k, -1); if (G.rabie) { const q = FR.rabie, j = FB.pl.indexOf(q); if (j >= 0) FB.pl.splice(j, 1); Object.assign(q, { kind: 'friend', x: W.poi.pitchEntry[0] - 3.8, z: W.poi.pitchEntry[2] + 0.9, yaw: 0.8, amp: 0, act: null }); kit(q, -1); } const i = FB.pl.indexOf(k); if (i >= 0) FB.pl.splice(i, 1); k.x = W.poi.pitchEntry[0] - 2.2; k.z = W.poi.pitchEntry[2] + 0.6; k.amp = 0;
+  await say(STO.hammad.n, G.matchRes === 'w' ? `كسبنا ${m.score[0]}–${m.score[1]}! {إنت طلعت لعّيب|إنتي طلعتي لعّيبة} يا ${G.name} 🔥` : G.matchRes === 'd' ? `تعادل ${m.score[0]}–${m.score[1]}.. ماتش حلو برضه.` : `خسرنا ${m.score[0]}–${m.score[1]}.. المرة الجاية نعوّضها.`);
   G.time += 55; G.energy = Math.max(5, G.energy - 25); G.clockRun = true; G.busy = false;
-  if (G.quest === 6) { await say('حماد', 'أنا هروّح بقى.. أشوفك بكرة في المحاضرة.'); nextQuest(7); }
+  if (G.quest === 6) { await say(STO.hammad.n, 'أنا هروّح بقى.. أشوفك بكرة في المحاضرة.'); nextQuest(7); }
 }
 function fbUpdate(dt) {
   const b = FB.ball, P = PITCH, BR = FB.BR, GY = 0.075 + BR;
@@ -2912,6 +2922,9 @@ function humanShoot() {
 /* ---------- NPCs ---------- */
 const KITS = [hexCol(0xe8c21c), hexCol(0x1f55c8), hexCol(0x2e8b3d), hexCol(0x2a2a30)];
 function dress(c, body, top) { c.body = body; if (c.fit || c.fit1) { c.fit1 = c.fit1 || c.fit; c.fit = top ? null : c.fit1; } if (top) { c.top = top; c.ta = 0.95; c.ba = 0.5; c.bot = hexCol(0x1c1c22); } else { c.ta = 0; c.ba = 0; } c.parts = null; c.posed = false; }
+/* football clothes for a player of either sex: team 0 yellow, 1 blue, 2 and 3 the keepers, -1 back to everyday clothes */
+const KITC = [0xe8c21c, 0x1f55c8, 0x2e8b3d, 0x34343c], kitF = t => cleanW('f', { top: { i: 2, c: KITC[t] }, out: { i: -1 }, pants: { i: 5, c: 0x1c1c22 }, shoes: { i: 2 }, hij: { i: 4, c: t === 0 ? 0x1c1c22 : 0xe9e6de }, acc: {} });
+function kit(c, t) { if (c.sx !== 'f') { dress(c, 'm301', t < 0 ? null : KITS[t]); return; } c.fit1 = c.fit1 || c.fit; c.fit = t < 0 ? c.fit1 : kitF(t); c.parts = null; c.posed = false; }
 function bldLocal(b, x, z) { const dx = x - b.x, dz = z - b.z, c = Math.cos(b.yaw), s = Math.sin(b.yaw); return [dx * c - dz * s, dx * s + dz * c]; }
 function isIndoor(x, z) {
   for (const k in W.bld) { const b = W.bld[k]; if (Math.abs(x - b.x) > 32 || Math.abs(z - b.z) > 32) continue; const [lx, lz] = bldLocal(b, x, z); if (Math.abs(lx) < BW / 2 && Math.abs(lz) < BL / 2) return Math.abs(lz) > 5.9 || lx < b.ex; }
@@ -2955,7 +2968,7 @@ function spawnNPCs() {
   const keys = Object.keys(W.nodes).filter(k => !/^L$|aIn|D$|X$/.test(k) || k === 'D');
   for (let i = 0; i < 84; i++) { const k = keys[(r() * keys.length) | 0], p = W.nodes[k], c = stu({ x: p[0], z: p[1], kind: 'walk', at: k, prev: null, tgt: null, spd: 0.95 + r() * 0.55, off: [(r() - 0.5) * 0.8, (r() - 0.5) * 0.8], pause: r() * 3 }); c.x += c.off[0]; c.z += c.off[1]; c.px = c.x; c.pz = c.z; c.phone = r() < 0.15; }
   spawnFriends(add);
-  const mk = (team, role, hx, hz) => { const c = add({ x: PITCH.x + hx, z: PITCH.z + hz, sex: 'm', body: 'm301', head: pick(r, ['m301', 'm001', 'm003', 'm013', 'm027', 'm014', 'm006']), kind: 'fb', team, role, home: [hx, hz], pack: null, ta: 0.95, ba: 0.6, top: role === 'gk' ? KITS[2 + team] : KITS[team], bot: hexCol(team ? 0x14182c : 0x1c1c20), fvx: 0, fvz: 0 }); FB.pl.push(c); };
+  const girls = G.sex === 'f', mk = (team, role, hx, hz) => { const cv = girls && r() < 0.75, who = girls ? { sex: 'f', body: 'f008', cover: cv, fringe: false, head: pick(r, cv ? FJ : FHD), fit: kitF(role === 'gk' ? 2 + team : team) } : { sex: 'm', body: 'm301', head: pick(r, ['m301', 'm001', 'm003', 'm013', 'm027', 'm014', 'm006']) }, c = add({ ...who, x: PITCH.x + hx, z: PITCH.z + hz, kind: 'fb', team, role, home: [hx, hz], pack: null, ta: 0.95, ba: 0.6, top: role === 'gk' ? KITS[2 + team] : KITS[team], bot: hexCol(team ? 0x14182c : 0x1c1c20), fvx: 0, fvz: 0 }); FB.pl.push(c); };
   mk(0, 'gk', -18.4, 0); mk(0, 'f', -8, 3.2); mk(0, 'f', -3.5, -3.4); mk(1, 'gk', 18.4, 0); mk(1, 'f', 8, -3.2); mk(1, 'f', 4.5, 3.4); mk(1, 'f', 11.5, 0.5);
   for (const c of N) { if (c.kind === 'group' || c.kind === 'sit') c.indoor = c.indoor || isIndoor(c.x, c.z); c.px = c.x; c.pz = c.z; if (c.phone && c.pose === 'sit') c.phone = false; }
 }
