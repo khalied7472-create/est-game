@@ -1,0 +1,21 @@
+name: Import game files
+on: push
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Copy the game files
+        run: |
+          git clone --depth 1 --branch est-game-transfer https://github.com/khaled7472/khaled74 /tmp/src
+          test "$(git -C /tmp/src rev-parse HEAD)" = "b92c953f4710158559161e7a25b06b58005d059a"
+          mkdir -p data
+          cp /tmp/src/data/*.js data/
+          cp /tmp/src/index.html /tmp/src/app.js /tmp/src/cover.jpg /tmp/src/README.md /tmp/src/LICENSES.txt .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Add game data files"
+          git push
