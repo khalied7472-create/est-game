@@ -962,6 +962,11 @@ function ballTex() {
   for (const [px, py] of pts) { x.beginPath(); for (let k = 0; k < 5; k++) { const a = k * 1.2566 - 1.57; x.lineTo(px + Math.cos(a) * 15, py + Math.sin(a) * 13); } x.fill(); }
   return c;
 }
+function vballTex() { // yellow, blue and white panels in groups of three stripes
+  const c = cv(256, 128), x = c.getContext('2d'); x.fillStyle = '#f1efe6'; x.fillRect(0, 0, 256, 128); const C = ['#f3c91d', '#f4f2ea', '#1f4fb4'];
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) for (let k = 0; k < 3; k++) { const X = i * 64, Y = j * 64, v = (i + j) % 2; x.fillStyle = C[(k + i) % 3]; if (v) x.fillRect(X + k * 21.34, Y, 21.34, 64); else x.fillRect(X, Y + k * 21.34, 64, 21.34); x.strokeStyle = 'rgba(40,40,45,.55)'; x.lineWidth = 1.3; if (v) x.strokeRect(X + k * 21.34, Y, 21.34, 64); else x.strokeRect(X, Y + k * 21.34, 64, 21.34); }
+  return c;
+}
 function drawLogo(x, cx, cy, s, ink) { // EST wordmark: slanted letters, flag ribbon over the E, grey swoosh under
   x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'ltr';
   const g = x.createLinearGradient(cx - s * 1.4, 0, cx + s * 1.5, 0); g.addColorStop(0, 'rgba(120,124,130,0)'); g.addColorStop(0.35, '#8b8f95'); g.addColorStop(1, '#4a4d52'); x.fillStyle = g;
@@ -1068,7 +1073,7 @@ async function makeMaterials(creditImg, prog) {
   m('white', null, { tile: 1, rough: 0.7 }); m('shiny', null, { tile: 1, rough: 0.28 }); m('plastic', null, { tile: 1, rough: 0.45 }); m('metal', null, { tile: 1, rough: 0.32, metal: 0.95 }); m('steel', null, { tile: 1, rough: 0.22, metal: 1, base: H(0xc9ccd0) }); m('iron', null, { tile: 1, rough: 0.5, metal: 0.35, base: H(0x1f2023) }); m('frame', null, { tile: 1, rough: 0.42, metal: 0.25, base: H(0xe9dcc0) }); m('frameW', null, { tile: 1, rough: 0.4, metal: 0.3, base: H(0xd9dcdd) });
   m('glow', null, { tile: 1, emissive: 4.5, noShadow: true }); m('paint', null, { tile: 1, rough: 0.42, kind: 3 }); m('rub', null, { tile: 1, rough: 0.88, base: H(0x17171a) });
   m('win', null, { tile: 1, kind: 1, rough: 0.1 }); m('winB', null, { tile: 1, kind: 1, rough: 0.1, detail: 0.27, base: H(0xa6bfd6) }); m('winS', null, { tile: 1, kind: 1, rough: 0.1, detail: 0.58, base: H(0xa4c4e2) });
-  m('glass', null, { blend: true, two: true, kind: 2, noShadow: true, base: H(0xcfe4ea) }); m('water', null, { rough: 0.12, base: H(0x3f97b8) }); m('nets', netTex(), { blend: true, two: true, tile: 0.9, alpha: 0.6, noShadow: true, rough: 0.9 }); MAT.net = MAT.nets; m('ball', ballTex(), { rough: 0.35 });
+  m('glass', null, { blend: true, two: true, kind: 2, noShadow: true, base: H(0xcfe4ea) }); m('water', null, { rough: 0.12, base: H(0x3f97b8) }); m('nets', netTex(), { blend: true, two: true, tile: 0.9, alpha: 0.6, noShadow: true, rough: 0.9 }); MAT.net = MAT.nets; m('ball', ballTex(), { rough: 0.35 }); m('vball', vballTex(), { rough: 0.45 });
   const S = (n, lines, o, mo) => m(n, signTex(lines, o), Object.assign({ clamp: true, alphaTest: 0.35, noShadow: true, rough: 0.5 }, mo || {}));
   const L3 = (n, w, h, lines, o) => { const [c, sh] = letterTex(w, h, lines, o || {}); m(n, c, { clamp: true, blend: true, noShadow: true, rough: 0.42 }); MAT[n].asp = h / w; m(n + '_s', sh, { clamp: true, blend: true, noShadow: true, rough: 1 }); }, RED = '#b3122f', INK = '#1c1a1b', SIL = ['#fafbfc', '#d3d8dd'], a = (t, y, size, col, sx) => ({ t, y, size, col, f: 'EST Sign', k: 0.055, sx: sx || 1 }), b = (t, y, size, col, sx) => ({ t, y, size, col, f: 'EST Tall', k: 0.075, sx: sx || 0.78 });
   L3('sGate', 1536, 720, [a('المصرية للعلوم و التكنولوجيا', 0.625, 172, RED), a('هندسة - إعلام - إدارة أعمال - علوم صحية', 0.87, 98, INK)], { logo: 235, ly: 0.225, ink: INK });
@@ -1369,10 +1374,10 @@ function gate(B) {
   for (const s of [-1, 1]) { const X = s * 6.94; B.boxY(MAT.iron, X, 0.05, 1.6, 0.09, 2.75, 0.09); for (const y of [0.16, 1.0, 2.28]) B.box(MAT.iron, X, y, 2.08, 0.045, 0.05, 0.95); for (let i = 1; i < 6; i++) B.cyl(MAT.iron, X, 0.1, 1.6 + i * 0.16, 0.013, 0.013, 2.5, 6, { cap: 't' }); addCol(B, X - 0.07, 1.5, X + 0.07, 2.6, 'gate2'); } // side panels: no gap between the hinge post and the column
   for (const s of [-1, 1]) { const X = s * 16.3; B.boxY(wall, X, 0, 1.4, 0.3, 0.8, 2.5); B.box(acc, X, 0.83, 1.4, 0.4, 0.08, 2.5); P(B, 'railp', X, 0.87, 1.4, PI / 2, 0xffffff, 2.4 / 4.3, 1); addCol(B, X - 0.2, -0.2, X + 0.2, 2.8, 'fence'); } // the fence meets the gate columns
   W.gate = { hingeE: B.wp(6.85, 0, 1.6), hingeW: B.wp(-6.85, 0, 1.6), leaf: 3.6 };
-  W.gateCols.push(addCol(B, 3.2, 1.3, 6.9, 1.9, 'gate'), addCol(B, -6.9, 1.3, -3.2, 1.9, 'gate')); W.gateCols[1].keep = true; W.gateLeaf = addCol(B, 6.92, -2.0, 7.3, 1.5, 'leaf'); W.gateLeaf.off = true;
-  W.poi.guard = B.wp(3.75, 0, 2.7); W.poi.gateOut = B.wp(5.0, 0, 6.5); W.poi.gateIn = B.wp(5.0, 0, -4.5); W.poi.spawn = B.wp(5.5, 0, 15);
+  W.gateCols.push(addCol(B, 3.2, 1.3, 6.9, 1.9, 'gate'), addCol(B, -6.9, 1.3, -3.2, 1.9, 'gate')); W.gateCols.forEach((c, i) => { c.gi = i; }); W.gatePass = [false, false]; W.gateLeaf = [addCol(B, 6.92, -2.0, 7.3, 1.5, 'leaf'), addCol(B, -7.3, -2.0, -6.92, 1.5, 'leaf')]; W.gateLeaf.forEach(c => { c.off = true; });
+  W.poi.guards = [B.wp(3.75, 0, 2.7), B.wp(-3.75, 0, 2.7)]; W.poi.guard = W.poi.guards[0]; W.poi.gateOut = B.wp(5.0, 0, 6.5); W.poi.gateIn = B.wp(5.0, 0, -4.5); W.poi.spawns = [B.wp(5.5, 0, 15), B.wp(-5.3, 0, 15)]; W.poi.spawn = W.poi.spawns[0];
   mapRect(B, -3.2, -1.8, 3.2, 1.8, '#d2ab7c'); mapRect(B, -17, -3.5, -6.4, 3.5, '#d2ab7c'); mapRect(B, 6.4, -3.5, 17, 3.5, '#d2ab7c');
-  bin(B, -3.9, 3.4); P(B, 'chairP', 2.4, 0.05, 2.9, 0.3, 0x2b5c9e); addCirc(B, 2.4, 2.9, 0.25, 'low');
+  bin(B, 0, 2.35); P(B, 'chairP', 2.4, 0.05, 2.9, 0.3, 0x2b5c9e); addCirc(B, 2.4, 2.9, 0.25, 'low'); P(B, 'chairP', -2.4, 0.05, 2.9, -0.3, 0x8a3f5c); addCirc(B, -2.4, 2.9, 0.25, 'low');
   B.pop();
 }
 
@@ -1393,7 +1398,7 @@ function arc(B, cx, cz, r, a0, a1, w, y, col) { const n = Math.max(8, Math.round
 function pitch(B) {
   const p = PITCH; B.push().tr(p.x, 0, p.z); B.box(MAT.rubber, 0, 0.03, 0, 43.4, 0.06, 19.4, { skip: 'ny', col: 0xb4553f }); slab(B, 0, 0, 43.4, 19.4, 0.06); slab(B, 0, 0, 40, 16, 0.075);
   for (let i = 0; i < 16; i++) B.face(MAT.turf, -20 + i * 2.5, 0.075, 8, 2.5, 0, 0, 0, 0, -16, { col: i % 2 ? 0x9db88f : 0xd2d8c6, uo: i * 2.5 }); mapRect(B, -20, -8, 20, 8, '#4aa53a', 'الملعب');
-  const y = 0.082, X = 19.5, Z = 7.5, w = 0.1; line(B, -X, -Z, X, -Z, w, y); line(B, -X, Z, X, Z, w, y); line(B, -X, -Z, -X, Z, w, y); line(B, X, -Z, X, Z, w, y); line(B, 0, -Z, 0, Z, w, y); arc(B, 0, 0, 2.4, 0, 6.2832, w, y); B.cyl(MAT.white, 0, y - 0.004, 0, 0.12, 0.12, 0.004, 12); for (const s of [-1, 1]) { line(B, s * X, -3.5, s * 15.2, -3.5, w, y); line(B, s * X, 3.5, s * 15.2, 3.5, w, y); line(B, s * 15.2, -3.5, s * 15.2, 3.5, w, y); }
+  const y = 0.082, X = 19.5, Z = 7.5, w = 0.1; line(B, -X, -Z, X, -Z, w, y); line(B, -X, Z, X, Z, w, y); line(B, -X, -Z, -X, Z, w, y); line(B, X, -Z, X, Z, w, y); line(B, 0, -Z, 0, Z, w, y); W.vnet = addCol(B, -0.22, -5.15, 0.22, 5.15, 'low'); W.vnet.off = true; arc(B, 0, 0, 2.4, 0, 6.2832, w, y); B.cyl(MAT.white, 0, y - 0.004, 0, 0.12, 0.12, 0.004, 12); for (const s of [-1, 1]) { line(B, s * X, -3.5, s * 15.2, -3.5, w, y); line(B, s * X, 3.5, s * 15.2, 3.5, w, y); line(B, s * 15.2, -3.5, s * 15.2, 3.5, w, y); }
   for (const s of [-1, 1]) { const gx = s * 19.4, D = 1.1; for (const gz of [-p.gz, p.gz]) { B.cyl(MAT.shiny, gx, 0, gz, 0.055, 0.055, p.gh, 12, { col: 0xffffff }); addCirc(B, gx, gz, 0.08); tube(B, MAT.shiny, gx, p.gh, gz, gx + s * D, 0.05, gz, 0.025, 6, { col: 0xe8e8e8 }); } tube(B, MAT.shiny, gx, p.gh, -p.gz - 0.055, gx, p.gh, p.gz + 0.055, 0.055, 12, { col: 0xffffff }); tube(B, MAT.shiny, gx + s * D, 0.05, -p.gz, gx + s * D, 0.05, p.gz, 0.025, 6, { col: 0xe8e8e8 }); addCol(B, Math.min(gx + s * 0.12, gx + s * D), -p.gz - 0.05, Math.max(gx + s * 0.12, gx + s * D), p.gz + 0.05, 'goal'); B.face(MAT.net, gx + s * D, 0, -p.gz, 0, 0, p.gz * 2, -s * D, p.gh, 0, { tile: 0.7 }); for (const gz of [-p.gz, p.gz]) B.face(MAT.net, gx, 0, gz, s * D * 0.5, 0, 0, 0, p.gh * 0.5, 0, { tile: 0.7 }); }
   const FX = 21.5, FZ = 9.5, fh = 6; const run = (xa, za, xb, zb) => { const len = Math.hypot(xb - xa, zb - za), n = Math.max(1, Math.round(len / 5)); for (let i = 0; i <= n; i++) B.cyl(MAT.metal, xa + (xb - xa) * i / n, 0, za + (zb - za) * i / n, 0.05, 0.04, fh + 0.2, 10, { col: 0xb9bcc0 }); tube(B, MAT.metal, xa, fh, za, xb, fh, zb, 0.012, 5, { col: 0x9a9da0 }); tube(B, MAT.metal, xa, 0.06, za, xb, 0.06, zb, 0.02, 5, { col: 0x9a9da0 }); B.face(MAT.net, xa, 0, za, xb - xa, 0, zb - za, 0, fh, 0); addCol(B, Math.min(xa, xb) - 0.1, Math.min(za, zb) - 0.1, Math.max(xa, xb) + 0.1, Math.max(za, zb) + 0.1, 'fence'); };
   run(-FX, -FZ, FX, -FZ); run(FX, -FZ, FX, FZ); run(-FX, FZ, -FX, -FZ); run(FX, FZ, 3, FZ); run(-3, FZ, -FX, FZ); W.poi.pitchEntry = B.wp(0, 0, FZ + 1.5); W.poi.pitchIn = B.wp(0, 0, 5);
@@ -1471,12 +1476,12 @@ function buildWorld(B) {
 /* ---------- NPC walk graph ---------- */
 function buildGraph() {
   const b = W.bld, q = p => [p[0], p[2]], N = {
-    gOut: [7, 72], gRd: [7, 74.6], gIn: [7, 61], B: [7, 50], C: [-10, 50], D: [24, 50], E: [21, 42], F: [21.5, 24], G: [20.0, 6], H: [16.6, -14], I: [12.6, -32], J: [15, -41.5], K2: [21.6, -37.6], K: [30, -37.3], L: [45, -37.6],
+    gOut: [7, 72], gRd: [7, 74.6], gIn: [7, 61], gOutW: [-3, 72], gRdW: [-3, 74.6], gInW: [-3, 61], B: [7, 50], C: [-10, 50], D: [24, 50], E: [21, 42], F: [21.5, 24], G: [20.0, 6], H: [16.6, -14], I: [12.6, -32], J: [15, -41.5], K2: [21.6, -37.6], K: [30, -37.3], L: [45, -37.6],
     M: [-15, 42], Nn: [-15.2, 24], O: [-16.0, 12], P: [-20.5, -4], Q: [-24.5, -20], R: [-27.5, -31], U: [-26.5, -43], V: [-20, -54.5], Wn: [0, -55.5], J2: [7.5, -50], J3: [7.8, -42.4],
     X1: [-53, 45], X2: [-56, 12], X2b: [-60.2, -9.5], X3: [-56, -20], Y: [-32, 52], Z1: [40, 50], Z2: [60.5, 30], Z3: [59, 2], Z4: [51, -27], aOut: [2, 41.6], aSt: [2, 38.4], aIn: [2, 33]
   };
   for (const [k, c] of [['cs', 'cs'], ['media', 'me'], ['mgmt', 'mg']]) { N[c + 'E'] = q(b[k].eastOut); N[c + 'D'] = q(b[k].eastDoor); N[c + 'L'] = q(b[k].lobby); N[c + 'X'] = q(b[k].westDoor); N[c + 'W'] = q(b[k].westOut); } N.str1 = [-60, 74.2]; N.str2 = [70, 74.2];
-  const E = [['gOut', 'gIn'], ['gIn', 'B'], ['B', 'C'], ['B', 'D'], ['D', 'E'], ['E', 'F'], ['F', 'G'], ['G', 'H'], ['H', 'I'], ['I', 'J'], ['I', 'K2'], ['J', 'K2'], ['K2', 'K'], ['K', 'L'], ['C', 'M'], ['M', 'Nn'], ['Nn', 'O'], ['O', 'P'], ['P', 'Q'], ['Q', 'R'], ['R', 'U'], ['U', 'V'], ['V', 'Wn'], ['Wn', 'J2'], ['J2', 'J3'], ['J3', 'J'],
+  const E = [['gOut', 'gIn'], ['gIn', 'B'], ['gOutW', 'gInW'], ['gInW', 'C'], ['gInW', 'B'], ['gOutW', 'gRdW'], ['gRdW', 'gRd'], ['gRdW', 'str1'], ['B', 'C'], ['B', 'D'], ['D', 'E'], ['E', 'F'], ['F', 'G'], ['G', 'H'], ['H', 'I'], ['I', 'J'], ['I', 'K2'], ['J', 'K2'], ['K2', 'K'], ['K', 'L'], ['C', 'M'], ['M', 'Nn'], ['Nn', 'O'], ['O', 'P'], ['P', 'Q'], ['Q', 'R'], ['R', 'U'], ['U', 'V'], ['V', 'Wn'], ['Wn', 'J2'], ['J2', 'J3'], ['J3', 'J'],
   ['C', 'Y'], ['Y', 'X1'], ['X1', 'X2'], ['X2', 'X2b'], ['X2b', 'X3'], ['X3', 'R'], ['D', 'Z1'], ['Z1', 'Z2'], ['Z2', 'Z3'], ['Z3', 'Z4'], ['Z4', 'K'], ['B', 'aOut'], ['aOut', 'aSt'], ['aSt', 'aIn'], ['C', 'aOut'], ['D', 'aOut'], ['O', 'csE'], ['csW', 'X2'], ['H', 'meE'], ['meW', 'P'], ['G', 'mgW'], ['mgE', 'Z3'], ['gOut', 'gRd'], ['gRd', 'str1'], ['gRd', 'str2']];
   for (const c of ['cs', 'me', 'mg']) E.push([c + 'E', c + 'D'], [c + 'D', c + 'L'], [c + 'L', c + 'X'], [c + 'X', c + 'W']);
   W.nodes = N; W.adj = {}; for (const k in N) W.adj[k] = []; for (const [a, c] of E) { W.adj[a].push(c); W.adj[c].push(a); } W.edges = E;
@@ -1498,7 +1503,7 @@ function collide(x, z, r, npc, cam) {
   for (let it = 0; it < 3; it++) {
     const a = W.grid.get(Math.floor(x / CELL) * 4096 + Math.floor(z / CELL)); if (!a) break; let hit = false;
     for (const c of a) {
-      if (c.off || (npc && c.tag === 'gate' && !c.keep && W.gatePass) || (cam && (c.tag === 'low' || c.tag === 'fence' || c.tag === 'gate'))) continue;
+      if (c.off || (npc && c.tag === 'gate' && W.gatePass[c.gi]) || (cam && (c.tag === 'low' || c.tag === 'fence' || c.tag === 'gate'))) continue;
       if (c.r !== undefined) { const dx = x - c.x, dz = z - c.z, d = Math.hypot(dx, dz), m = c.r + r; if (d < m) { const k = d > 1e-4 ? m / d : 1; if (d > 1e-4) { x = c.x + dx * k; z = c.z + dz * k; } else x += m; hit = true; } continue; }
       const dx = x - c.x, dz = z - c.z, lx = dx * c.c - dz * c.s, lz = dx * c.s + dz * c.c;
       const qx = clamp(lx, -c.hw, c.hw), qz = clamp(lz, -c.hd, c.hd); let ox = lx - qx, oz = lz - qz; const d2 = ox * ox + oz * oz;
@@ -1546,6 +1551,13 @@ const PROTO = {
   exting(b) { b.cyl(MAT.shiny, 0, -0.2, 0.09, 0.075, 0.075, 0.36, 22, { cap: 'b', col: 0xc01a1a }); b.sphere(MAT.shiny, 0, 0.16, 0.09, 0.075, 0.06, 0.075, 20, 8, { t1: PI / 2, col: 0xc01a1a }); b.cyl(MAT.iron, 0, 0.2, 0.09, 0.02, 0.02, 0.06, 10); b.box(MAT.iron, 0, 0.27, 0.12, 0.02, 0.02, 0.14); tube(b, MAT.rub, 0.02, 0.24, 0.09, 0.1, 0.0, 0.1, 0.012, 6); b.box(MAT.white, 0, 0.02, 0.166, 0.08, 0.12, 0.004, { col: 0xf0ead8 }); },
   clock(b) { b.push().tr(0, 0, 0.0).rx(PI / 2); b.cyl(MAT.iron, 0, 0, 0, 0.17, 0.17, 0.035, 30, {}); b.cyl(MAT.white, 0, 0.036, 0, 0.15, 0.15, 0.002, 30, { col: 0xf8f8f4 }); b.pop(); for (let i = 0; i < 12; i++) { b.push().tr(0, 0, 0.04).rz(i * PI / 6); b.box(MAT.white, 0, 0.13, 0, 0.008, 0.026, 0.002, { col: 0x111111 }); b.pop(); } for (const [a, l, w] of [[-1.1, 0.085, 0.012], [0.6, 0.12, 0.008]]) { b.push().tr(0, 0, 0.042).rz(a); b.box(MAT.white, 0, l / 2, 0, w, l, 0.002, { col: 0x111111 }); b.pop(); } },
   flag(b) { const n = 10; for (let i = 0; i < n; i++) { const f = t => Math.sin(t * 7) * 0.10 * t, d = t => -0.12 * t * t, a = i / n, c = (i + 1) / n; b.face(MAT.flag, a * 1.5, d(a), f(a), 1.5 / n, d(c) - d(a), f(c) - f(a), 0, 1.0, 0, { fit: [a, 0, c, 1] }); } },
+  vring(b) { torus(b, MAT.white, 1, 0.045, 40, 4, { sy: 0.25 }); },
+  vcourt(b) { // volleyball court laid over the pitch, with the net
+    const y = 0.083, W0 = 0xf4f5f0; b.box(MAT.rubber, 0, y - 0.004, 0, 23, 0.008, 13.6, { skip: 'ny', col: 0x2f7f8c }); b.box(MAT.rubber, 0, y, 0, 18, 0.008, 9, { skip: 'ny', col: 0xd98a4a });
+    const ln = (x0, z0, x1, z1) => line(b, x0, z0, x1, z1, 0.055, y + 0.007, W0); for (const s of [-1, 1]) { ln(-9, s * 4.5, 9, s * 4.5); ln(s * 9, -4.5, s * 9, 4.5); ln(s * 3, -4.5, s * 3, 4.5); } ln(0, -4.5, 0, 4.5);
+    for (const s of [-1, 1]) { b.cyl(MAT.shiny, 0, 0.08, s * 5.05, 0.045, 0.045, 2.45, 14, { col: 0xd9dcdf }); b.cyl(MAT.plastic, 0, 0.1, s * 5.05, 0.1, 0.1, 1.75, 16, { col: 0x1f4fb4 }); b.cyl(MAT.iron, 0, 0.08, s * 5.05, 0.26, 0.24, 0.05, 18); for (let i = 0; i < 9; i++) b.cyl(MAT.shiny, 0.012, 1.24 + i * 0.2, s * 4.5, 0.011, 0.011, 0.2, 6, { col: i % 2 ? 0xf4f4f0 : 0xd0261e }); b.box(MAT.white, 0, 1.74, s * 4.5, 0.014, 1.0, 0.05, { col: W0 }); tube(b, MAT.iron, 0, 2.21, s * 4.72, 0, 2.21, s * 5.05, 0.006, 5); tube(b, MAT.iron, 0, 1.27, s * 4.72, 0, 1.27, s * 5.05, 0.006, 5); }
+    b.box(MAT.white, 0, 2.205, 0, 0.016, 0.07, 9.46, { col: W0 }); b.box(MAT.white, 0, 1.265, 0, 0.014, 0.05, 9.46, { col: W0 }); b.face(MAT.net, 0, 1.26, -4.73, 0, 0, 9.46, 0, 0.95, 0, { tile: 0.45 });
+  },
   gleaf(b) { const m = MAT.iron, w = 3.2; for (const y of [0.05, 0.85, 2.0, 2.55]) b.box(m, 0, y, 0, w, 0.05, 0.05); for (const s of [-w / 2, w / 2]) b.box(m, s, 1.3, 0, 0.06, 2.6, 0.06); for (let i = 1; i < 20; i++) { const x = -w / 2 + w * i / 20; b.box(m, x, 1.4, 0, 0.022, 2.8, 0.022, { skip: 'ny' }); b.sphere(m, x, 2.84, 0, 0.022, 0.055, 0.022, 6, 5); if (i % 2) { b.push().tr(x, 1.42, 0); torus(b, m, 0.055, 0.008, 12, 4); b.pop(); } } b.box(m, 0, 0.45, 0, w - 0.1, 0.7, 0.012); },
   railp(b) { const m = MAT.iron, w = 4.3; for (const y of [0.12, 1.05, 1.95]) b.box(m, 0, y, 0, w, 0.04, 0.035); for (let i = 0; i <= 26; i++) { const x = -w / 2 + w * i / 26; b.box(m, x, 1.08, 0, 0.02, 2.1, 0.02, { skip: 'ny' }); b.sphere(m, x, 2.16, 0, 0.02, 0.05, 0.02, 6, 4); } },
   chairP(b) { const m = MAT.plastic; b.push().tr(0, 0.42, 0); loft(b, m, [[-0.2, 0.012, 0.205, 0.014, 0.5], [0.0, 0, 0.22, 0.014, 0.5], [0.2, 0.01, 0.215, 0.018, 0.5]], 16); b.pop(); b.push().tr(0, 0.45, -0.2).rx(-0.18); for (let i = 0; i < 5; i++) rbox(b, m, -0.15 + i * 0.075, 0.2, 0, 0.045, 0.36, 0.016, 0.006, { seg: 1 }); rbox(b, m, 0, 0.4, 0, 0.4, 0.07, 0.024, 0.01, { seg: 1 }); b.pop(); for (const x of [-1, 1]) for (const z of [-1, 1]) tube(b, m, x * 0.23, 0, z * 0.22, x * 0.18, 0.42, z * 0.17, 0.02, 8); for (const s of [-1, 1]) { tube(b, m, s * 0.215, 0.42, 0.14, s * 0.235, 0.64, 0.12, 0.014, 6); rbox(b, m, s * 0.235, 0.645, -0.04, 0.045, 0.02, 0.36, 0.008, { seg: 1 }); } },
@@ -1605,7 +1617,7 @@ async function buildProps() {
     W.inst[n] = null;
   }
   const dyn = (n, cap) => { const g = parts(PROTO[n]); return g.map(p => R.batch(p.pk, p.mat, cap || 16, { name: n })); };
-  PR.phone = dyn('phone', 32); PR.pack = dyn('pack', 64); PR.doorW = dyn('doorW', 16); PR.doorG = dyn('doorG', 16); PR.gate = dyn('gleaf', 4); { const b = new Builder(); b.sphere(MAT.ball, 0, 0, 0, 0.5, 0.5, 0.5, 26, 16, { urep: 2, vrep: 1 }); PR.ball = [R.batch(b.extract(MAT.ball), MAT.ball, 2, {})]; } { const b = new Builder(); rbox(b, MAT.fabric, 0, 0.012, 0, 0.17, 0.024, 0.24, 0.004); rbox(b, MAT.fabric, 0.004, 0.012, 0.002, 0.166, 0.016, 0.244, 0.002); PR.book = [R.batch(b.extract(MAT.fabric), MAT.fabric, 2, {})]; }
+  PR.phone = dyn('phone', 32); PR.pack = dyn('pack', 64); PR.doorW = dyn('doorW', 16); PR.doorG = dyn('doorG', 16); PR.gate = dyn('gleaf', 4); PR.vcourt = dyn('vcourt', 1); PR.vring = dyn('vring', 1); { const b = new Builder(); b.sphere(MAT.vball, 0, 0, 0, 0.5, 0.5, 0.5, 26, 16, { urep: 1, vrep: 1 }); PR.vball = [R.batch(b.extract(MAT.vball), MAT.vball, 1, {})]; } { const b = new Builder(); b.sphere(MAT.ball, 0, 0, 0, 0.5, 0.5, 0.5, 26, 16, { urep: 2, vrep: 1 }); PR.ball = [R.batch(b.extract(MAT.ball), MAT.ball, 2, {})]; } { const b = new Builder(); rbox(b, MAT.fabric, 0, 0.012, 0, 0.17, 0.024, 0.24, 0.004); rbox(b, MAT.fabric, 0.004, 0.012, 0.002, 0.166, 0.016, 0.244, 0.002); PR.book = [R.batch(b.extract(MAT.fabric), MAT.fabric, 2, {})]; }
 }
 function put(bs, m, r, g, b, f) { for (const x of bs) { const w = x.mat === MAT.fabric || x.mat === MAT.ball; R.inst(x, m, w ? r : 1, w ? g : 1, w ? b : 1, f); } }
 
@@ -1843,9 +1855,9 @@ function poseChar(c, t, lod) {
   for (const k in _ov) delete _ov[k]; let any = 0; const add = (g, ax, v) => { (_ov[g] = _ov[g] || []).push(ax, v); any = 1; };
   c.lk = (c.lk || 0) + ((c.look || 0) - (c.lk || 0)) * 0.12; c.lp = (c.lp || 0) + ((c.lookP || 0) - (c.lp || 0)) * 0.12; if (Math.abs(c.lk) > 0.01) { add(I.Spine2, 1, c.lk * 0.15); add(I.Neck, 1, c.lk * 0.3); add(I.Head, 1, c.lk * 0.5); } if (Math.abs(c.lp) > 0.01) { add(I.Neck, 0, c.lp * 0.3); add(I.Head, 0, c.lp * 0.6); }
   if (c.kick > 0) { const k = Math.sin(c.kick * Math.PI); add(I.RThigh, 0, -k * 1.15); add(I.RCalf, 0, Math.sin(c.kick * Math.PI * 1.6) * 0.7); add(I.Spine1, 0, -k * 0.12); }
-  if (c.pr) prayPose(c, q, r, add);
+  if (c.pr) prayPose(c, q, r, add); const vb = c.vk > 0.01 && !c.pr; if (vb) r[1] += vbBody(c, add);
   if (c.lean) { add(I.Spine, 0, c.lean); } if (c.crouch) { add(I.LThigh, 0, -c.crouch); add(I.RThigh, 0, -c.crouch); add(I.LCalf, 0, c.crouch * 1.9); add(I.RCalf, 0, c.crouch * 1.9); add(I.LFoot, 0, -c.crouch * 0.9); add(I.RFoot, 0, -c.crouch * 0.9); }
-  c.ov = any ? _ov : null; buildPalette(c, q, r); if (c.pr) prayLimbs(c);
+  c.ov = any ? _ov : null; buildPalette(c, q, r); if (c.pr) prayLimbs(c); else if (vb) vbArms(c);
   if (lod === 0) {
     const R0 = CH.rest[c.sx], pv = g => [R0[g * 12 + 3], R0[g * 12 + 7], R0[g * 12 + 11]], e1 = pv(I.LEye), e2 = pv(I.REye);
     let b = (t + c.gseed) % (2.6 + (c.vr % 5) * 0.55); b = b < 0.16 ? Math.sin(b / 0.16 * Math.PI) : 0; if (b > 0) { faceRot(c, I.LLid, e1[0], e1[1], e1[2], 0, b * 0.62); faceRot(c, I.RLid, e2[0], e2[1], e2[2], 0, b * 0.62); }
@@ -2218,7 +2230,7 @@ function stepTo(n, x, z, spd, dt) { const dx = x - n.x, dz = z - n.z, d = Math.h
 function graphPath(a, b) { const q = [a], from = { [a]: null }; while (q.length) { const k = q.shift(); if (k === b) break; for (const n of W.adj[k]) if (!(n in from)) { from[n] = k; q.push(n); } } const L = []; for (let k = b; k; k = from[k]) L.unshift(k); return L; }
 const goodF = n => n.sx === 'f' && (n.cover || n.khimar) && !n.pack;
 function musCall(first) { // the closest walkers inside the campus set off for the musalla
-  const free = G.npcs.filter(n => n.kind === 'walk' && n.x > -60 && n.x < 66 && n.z > -58 && n.z < 60 && !n.talking && !/^(gOut|gIn|gRd|str1|str2)$/.test(n.at)).map(n => [Math.hypot(n.x - MU.x, n.z - MU.z), n]).sort((a, b) => a[0] - b[0]).map(e => e[1]);
+  const free = G.npcs.filter(n => n.kind === 'walk' && n.x > -60 && n.x < 66 && n.z > -58 && n.z < 60 && !n.talking && !/^(gOut|gIn|gRd|gOutW|gInW|gRdW|str1|str2)$/.test(n.at)).map(n => [Math.hypot(n.x - MU.x, n.z - MU.z), n]).sort((a, b) => a[0] - b[0]).map(e => e[1]);
   const men = free.filter(n => n.sx === 'm').slice(0, first ? 12 : 8), wom = free.filter(goodF).sort((a, b) => /f20[12]/.test(b.body) - /f20[12]/.test(a.body)).slice(0, first ? 6 : 4), pd = Math.hypot(G.p.x - MU.x, G.p.z - MU.z); M.L.length = 0; M.used.clear(); let pre = pd > 26 ? 5 : 0;
   const ms = SPOTS.m.map((s, i) => [Math.abs(s[1] + 0.3) + (2.4 - s[0]) * 6, i]).sort((a, b) => a[0] - b[0]).map(e => SPOTS.m[e[1]]), fs = [4, 3, 2, 0, 1, 6].map(i => SPOTS.f[i]);
   men.forEach((n, i) => { n.spot = i ? ms[i - 1] : SPOTS.imam; }); wom.forEach((n, i) => { n.spot = fs[i]; }); let k = 0; for (const n of men.concat(wom)) { n.kind = 'pray'; n.pn = 100 - k++; n.back = n.at; n.phone0 = n.phone; n.phone = false; n.pack0 = n.pack; n.pause = 0; M.L.push(n); M.used.add(n.spot); n.path = musPath(n.sx, n.spot); const inside = pre > 0 && (men.indexOf(n) > 0 || n.sx === 'f') && (n.sx === 'm' ? men.indexOf(n) < 4 : wom.indexOf(n) < 2);
@@ -2367,14 +2379,14 @@ function selTab(t) {
   if (t) { CC.sec = t; CC.zf = 1; CC.vy = 0; $('cbody').scrollTop = 0; } const s = G.sex, c = cfg(), f = s === 'f', T = CC.sec, w = c.w, kh = f && c.hj === 3, ro = c.rd > 0 && T !== 'fits' && T !== 'face' && T !== 'hair'; let h = '';
   [...$('cnav').children].forEach(b => { b.classList.toggle('on', b.dataset.t === T); b.setAttribute('aria-pressed', b.dataset.t === T); });
   const S = SECS.find(x => x[0] === T); $('ctit').innerHTML = `<b>${S[2]}</b><span>${S[3]}</span>`; const seg2 = L => `<div class="csub">${L.map(([k, n]) => `<button type="button" data-sub="${k}" class="${CC.sub === k ? 'on' : ''}">${n}</button>`).join('')}</div>`, note1 = x => `<p class="note">${x}</p>`;
-  if ((kh || ro) && T !== 'hair' && T !== 'fits' && T !== 'face') h += note1(kh ? 'لابسة خمار كامل — أول ما تختاري قطعة هيتبدل بلبس متفصّل.' : 'لابس طقم رسمي كامل — أول ما تختار قطعة هيتبدل بلبس متفصّل.');
+  if ((kh || ro) && T !== 'hair' && T !== 'fits' && T !== 'face') h += note1(kh ? 'لابسة خمار كامل — أول ما تختاري قطعة هيتبدل بلبس متفصّل.' : gx('{لابس|لابسة} طقم رسمي كامل — أول ما {تختار|تختاري} قطعة هيتبدل بلبس متفصّل.'));
   if (T === 'cloth') { if (!/^(top|out|pants)$/.test(CC.sub)) CC.sub = 'top'; const k = CC.sub, L = WARD[s][k]; h += seg2([['top', 'فوق'], ['out', 'جاكت'], ['pants', f ? 'بنطلون وجيبة' : 'بنطلون']]) + '<div class="grid">' + (k === 'out' ? card('out.i', -1, 'من غير', null, w.out.i < 0) : '') + L.map((x, i) => card(k + '.i', i, x.n, `${s}.${k}.${x.id}`, !c.rd && !kh && w[k].i === i)).join('') + '</div>'; if (k === 'top') h += wOpts('طريقة اللبس', 'tuck', [[0, 'برّه البنطلون'], [1, 'جوه البنطلون']], w.tuck ? 1 : 0); if (k !== 'out' || w.out.i >= 0) h += `<button type="button" class="lnk" data-go="${k}">🎨 اللون والخامة والنقشة</button>`; }
   else if (T === 'shoes') h += '<div class="grid">' + SHOE.map((x, i) => card('shoes.i', i, x.n, 'shoes.' + x.id, !c.rd && !kh && w.shoes.i === i)).join('') + '</div>' + wOpts('الشراب', 'shoes.sock', [[0, 'أبيض'], [1, 'أسود'], [2, 'رمادي']], w.shoes.sock || 0) + '<button type="button" class="lnk" data-go="shoes">🎨 ألوان الكوتشي</button>';
   else if (T === 'hair') {
     if (f) h += '<div class="grid">' + card('hj', 0, 'بشعرها', null, c.hj === 0, '💇‍♀️') + HIJS.map((x, i) => card('hj', '1:' + i, x.n, 'hij.' + x.id, c.hj === 1 && w.hij.i === i, '🧕')).join('') + card('hj', '2:6', 'بشراشيب', null, c.hj === 2, '🧣') + card('hj', 3, 'خمار', null, kh, '🧕') + '</div>';
     if (f && c.hj && !kh) h += wCols('لون الطرحة', 'hij.c', w.hij.c, HJC[c.hjc]) + wOpts('الخامة', 'hij.fab', FABT.hij, w.hij.fab || '') + (c.hj === 1 && w.hij.i !== 6 ? wOpts('النقشة', 'hij.pt', PATN.map((n, i) => [i, n]), w.hij.pt === undefined ? HIJS[w.hij.i].pt || 0 : w.hij.pt) : ''); else if (kh) h += wSw('لون الخمار', 'hjc', HJC, c.hjc);
     if (!f || !c.hj) h += wChips('قصة الشعر', 'hair', HAIRS[s].map(q => q[1]), c.hair) + wSw('لون الشعر', 'hc', HRC, c.hc); if (!f) h += wChips('الدقن والشنب', 'beard', BEARDS, c.beard);
-  } else if (T === 'acc') { h += '<div class="grid">' + ACCS.map(x => { const off = x.id === 'cap' && f && c.hj; return off ? '' : card('acc.' + x.id, w.acc[x.id] ? 0 : 1, x.n, 'acc.' + x.id, !!w.acc[x.id], x.id === 'glass' ? '👓' : '🕶️'); }).join('') + '</div>' + note1('دوس على الحاجة تلبسها، ودوس تاني تشيلها. الحزام بيبان لما الهدوم تبقى جوه البنطلون.') + '<button type="button" class="lnk" data-go="acc">🎨 ألوان الإكسسوارات</button>'; }
+  } else if (T === 'acc') { h += '<div class="grid">' + ACCS.map(x => { const off = x.id === 'cap' && f && c.hj; return off ? '' : card('acc.' + x.id, w.acc[x.id] ? 0 : 1, x.n, 'acc.' + x.id, !!w.acc[x.id], x.id === 'glass' ? '👓' : '🕶️'); }).join('') + '</div>' + note1(gx('{دوس على الحاجة تلبسها، ودوس تاني تشيلها|دوسي على الحاجة تلبسيها، ودوسي تاني تشيليها}.') + ' الحزام بيبان لما الهدوم تبقى جوه البنطلون.') + '<button type="button" class="lnk" data-go="acc">🎨 ألوان الإكسسوارات</button>'; }
   else if (T === 'col') {
     const L = [['top', 'فوق'], ['pants', 'تحت'], ['shoes', 'الحذاء']]; if (w.out.i >= 0) L.splice(1, 0, ['out', 'الجاكت']); if (f && c.hj && !kh) L.push(['hij', 'الطرحة']); for (const a of ACCS) if (w.acc[a.id] && a.c !== undefined) L.push(['acc.' + a.id, a.n]); if (!L.some(x => x[0] === CC.tgt)) CC.tgt = 'top'; const g = CC.tgt, ac = g.startsWith('acc.'), o = ac ? w.acc[g.slice(4)] : w[g], it = ac ? ACCS.find(a => a.id === g.slice(4)) : catOf(s, g)[o.i];
     h += `<div class="chips tg">${L.map(([k, n]) => `<button type="button" data-tgt="${k}" class="${k === g ? 'on' : ''}">${n}</button>`).join('')}</div>` + wCols('اللون', ac ? 'accc.' + it.id : g + '.c', o.c, g === 'hij' ? HJC[c.hjc] : it.c); const g2 = (n, k) => wCols(n, ac ? 'accc.' + it.id + '.' + k : g + '.' + k, o[k], it[k]);
@@ -2383,7 +2395,7 @@ function selTab(t) {
     else if (it.c2 !== undefined || /pack|hp|brace/.test(it.id)) h += g2('اللون التاني', 'c2'); if (ac && it.c3 !== undefined) h += g2('المعدن', 'c3');
   } else if (T === 'fits') {
     h += '<div class="looks">' + LOOKS[s].map((l, i) => { const q = l.w, th = (k, o) => `<i class="th" style="${thumb(k)}"></i>`; return `<button type="button" class="look" data-look="${i}"><span class="lk">${th(`${s}.${q.out.i >= 0 ? 'out' : 'top'}.${(q.out.i >= 0 ? WARD[s].out[q.out.i] : WARD[s].top[q.top.i]).id}`)}${th(`${s}.pants.${WARD[s].pants[q.pants.i].id}`)}${th('shoes.' + SHOE[q.shoes.i].id)}</span><b>${l.n}</b><small>${l.a}</small></button>`; }).join('') + '</div>';
-    const L = CC.saved[s]; h += `<div class="srow"><label>أطقمك المحفوظة (${L.length}/8)</label>` + (L.length ? `<div class="mine">${L.map((l, i) => `<div class="mn${lookOf(l) === lookOf(c) ? ' on' : ''}"><button type="button" data-my="${i}">${l.fv ? '⭐ ' : ''}${esc(l.n)}</button><button type="button" data-fav="${i}" aria-label="المفضل" title="خليه المفضل">${l.fv ? '★' : '☆'}</button><button type="button" data-del="${i}" aria-label="امسح" title="امسح">✕</button></div>`).join('')}</div>` : note1('لسه مفيش. ظبط لبسك ودوس ⭐ احفظ الطقم.')) + '</div><button type="button" class="btn go sm" data-save="1">احفظ الطقم اللي لابسه</button>';
+    const L = CC.saved[s]; h += `<div class="srow"><label>أطقمك المحفوظة (${L.length}/8)</label>` + (L.length ? `<div class="mine">${L.map((l, i) => `<div class="mn${lookOf(l) === lookOf(c) ? ' on' : ''}"><button type="button" data-my="${i}">${l.fv ? '⭐ ' : ''}${esc(l.n)}</button><button type="button" data-fav="${i}" aria-label="المفضل" title="خليه المفضل">${l.fv ? '★' : '☆'}</button><button type="button" data-del="${i}" aria-label="امسح" title="امسح">✕</button></div>`).join('')}</div>` : note1(gx('لسه مفيش. {ظبط لبسك ودوس|ظبطي لبسك ودوسي} ⭐ {احفظ|احفظي} الطقم.'))) + '</div><button type="button" class="btn go sm" data-save="1">' + gx('{احفظ الطقم اللي لابسه|احفظي الطقم اللي لابساه}') + '</button>';
     h += wChips('أطقم رسمية كاملة', 'rdy', FITS[s].map(q => f && !c.hj && q[0] === 'f202' ? null : q[1]), c.rd ? c.rd - 1 : -1); if (c.rd && !kh) h += wSw('لون الجزء اللي فوق', 'top', TOPC, c.top) + wSw('لون البنطلون / الجيبة', 'bot', BOTC, c.bot);
   } else { const skin = SKINT.slice(0, 7).map(t2 => `rgb(${[0.61, 0.35, 0.205].map((v, k) => Math.round(Math.pow(v * t2[k], 1 / 2.2) * 255)).join(',')})`); h += (kh ? note1('الخمار بيغطي الشعر وليه وش ثابت — اختاري طرحة عادية عشان تغيّري الملامح.') : wChips('الوش', 'face', FACES[s].slice(0, f && !c.hj ? 7 : 99).map((_, i) => i + 1), c.face)) + wSw('لون البشرة', 'tone', skin, c.tone) + wSw('لون العيون', 'eye', EYC, c.eye) + `<div class="srow"><label>الجسم</label><div class="sls one">${wSl('الطول', 'h', c.h, 0, 100)}${wSl('الوزن', 'w_', c.wt, 0, 100)}</div></div>` + (kh ? '' : `<div class="srow"><label>الملامح</label><div class="sls">${TRAITS.map(([k, n]) => wSl(n, 'mo.' + k, c.mo[k] || 0, -100, 100)).join('')}</div></div>`); }
   $('cbody').innerHTML = h; const q = G.selC && G.selC.find(x => x.sexKey === s); if (q && !!q.peek !== peek()) { if (q.fit) reWear(q.fit); if (peek() && Math.abs(SEL.rot[s]) < 0.3) { SEL.rot[s] = 0.85; SEL.auto = true; } else if (!peek() && SEL.auto) { SEL.rot[s] = 0; SEL.auto = false; } }
@@ -2413,7 +2425,7 @@ function initCustom() {
   B.addEventListener('pointerout', e => { const t = e.target.closest('button'); if (!t || (e.relatedTarget && t.contains(e.relatedTarget))) return; if (CC.ov === t) { CC.ov = null; clearTimeout(CC.ot); if (CC.pv) { clearTimeout(CC.bt); CC.bt = setTimeout(() => { if (!CC.ov) wearBack(); }, 60); } } });
   $('cundo').onclick = undo; $('crand').onclick = randomLook; $('creset').onclick = resetLook; $('csave').onclick = saveLook; const rot = v => { if (G.sex) SEL.rot[G.sex] += v; AU.ui(); }; $('crl').onclick = () => rot(-0.6); $('crr').onclick = () => rot(0.6); const zm = v => { CC.zf = clamp(CC.zf * v, 0.32, 1.5); AU.ui(); }; $('czi').onclick = () => zm(0.8); $('czo').onclick = () => zm(1.25);
   $('cardM').onclick = () => pickSex('m'); $('cardF').onclick = () => pickSex('f'); $('selback').onclick = () => { AU.ui(); if (G.edit) { CFG[G.sex] = JSON.parse(G.editKeep); endEdit(); } else { closeSelect(); screenOn('title'); } };
-  $('start').onclick = confirmSel; $('pwear').onclick = () => { const p = G.p; if (p.seat || G.busy || G.dlg || p.pray || p.stand) { toast('خلّص اللي بتعمله الأول وبعدين غيّر لبسك'); return; } AU.ui(); G.editKeep = JSON.stringify(CFG[G.sex]); $('hud').classList.remove('on'); G.paused = false; openSelect(true); };
+  $('start').onclick = confirmSel; $('pwear').onclick = () => { const p = G.p; if (p.seat || G.busy || G.dlg || p.pray || p.stand) { toast('{خلّص اللي بتعمله الأول وبعدين غيّر|خلّصي اللي بتعمليه الأول وبعدين غيّري} لبسك'); return; } AU.ui(); G.editKeep = JSON.stringify(CFG[G.sex]); $('hud').classList.remove('on'); G.paused = false; openSelect(true); };
   const cv = $('gl'); cv.addEventListener('wheel', e => { if (G.state === 'select' && G.sex) { e.preventDefault(); CC.zf = clamp(CC.zf * Math.exp(e.deltaY * 0.0011), 0.32, 1.5); } }, { passive: false }); loadLooks();
 }
 function confirmSel() { if (G.edit) { AU.ui(); store('est_char2', JSON.stringify({ s: G.sex, c: CFG, n: $('pname').value.trim(), d: G.dept.id })); endEdit(true); } else startGame(); }
@@ -2443,10 +2455,10 @@ function selCam(dt) {
 /* ================= Friends and their stories ================= */
 const FR = {}; // hammad, bilal, hamza, rabie -> the people
 const STO = {
-  hammad: { n: 'حماد', m: 'حماد', t: 'الكشكول الضايع', ico: '📘', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم حسن في الكافيتريا عن كشكول §H', '{دوّر|دوّري} على الكشكول على الدكة اللي جنب مبنى الحاسبات', '{رجّع|رجّعي} الكشكول ل§H'][STO.hammad.st], pos: () => STO.hammad.st === 1 ? W.poi.cafeFront : STO.hammad.st === 2 ? [ITEMS.book.x, 0, ITEMS.book.z] : [G.karim.x, 0, G.karim.z] },
-  bilal: { n: 'بلال', m: 'بلال', t: 'العرض بعد ساعة', ico: '💻', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم أبو جبل على شاحن لاب توب', '{ودّي|ودّي} الشاحن ل§B قدام المبنى الإداري', '{رجّع|رجّعي} الشاحن لعم أبو جبل'][STO.bilal.st], pos: () => STO.bilal.st === 2 ? [FR.bilal.x, 0, FR.bilal.z] : W.poi.guard },
-  hamza: { n: 'حمزة', m: 'حمزة', t: 'محفظة عم صابر', ico: '👛', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم أبو جبل عن صاحب المحفظة', '{رجّع|رجّعي} المحفظة لعم صابر — واقف برّه البوابة', '{رجّع|رجّعي} لعم صابر فلوسه — واقف برّه البوابة'][STO.hamza.st], pos: () => STO.hamza.st === 1 ? W.poi.guard : [G.saber.x, 0, G.saber.z] },
-  rabie: { n: 'ربيع', m: 'ربيع', t: 'صلح قبل الماتش', ico: '🤝', st: 0, pts: 0, end: '', obj: () => ['', '{اسمع|اسمعي} من §H حصل إيه', '{ارجع|ارجعي} ل§R {وقوله|وقوليلها}'][STO.rabie.st], pos: () => STO.rabie.st === 1 ? [G.karim.x, 0, G.karim.z] : [FR.rabie.x, 0, FR.rabie.z] }
+  hammad: { n: 'حماد', m: 'حماد', f: 'ندى', t: 'الكشكول الضايع', ico: '📘', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} عم حسن في الكافيتريا عن كشكول §H', '{دوّر|دوّري} على الكشكول على الدكة اللي جنب مبنى الحاسبات', '{رجّع|رجّعي} الكشكول ل§H'][STO.hammad.st], pos: () => STO.hammad.st === 1 ? W.poi.cafeFront : STO.hammad.st === 2 ? [ITEMS.book.x, 0, ITEMS.book.z] : [G.karim.x, 0, G.karim.z] },
+  bilal: { n: 'بلال', m: 'بلال', f: 'خديجة', t: 'العرض بعد ساعة', ico: '💻', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} §G على شاحن لاب توب', '{ودّي|ودّي} الشاحن ل§B قدام المبنى الإداري', '{رجّع|رجّعي} الشاحن ل§G'][STO.bilal.st], pos: () => STO.bilal.st === 2 ? [FR.bilal.x, 0, FR.bilal.z] : W.poi.guard },
+  hamza: { n: 'حمزة', m: 'حمزة', f: 'ريم', t: 'محفظة عم صابر', ico: '👛', st: 0, pts: 0, end: '', obj: () => ['', '{اسأل|اسألي} §G عن صاحب المحفظة', '{رجّع|رجّعي} المحفظة لعم صابر — واقف برّه البوابة', '{رجّع|رجّعي} لعم صابر فلوسه — واقف برّه البوابة'][STO.hamza.st], pos: () => STO.hamza.st === 1 ? W.poi.guard : [G.saber.x, 0, G.saber.z] },
+  rabie: { n: 'ربيع', m: 'ربيع', f: 'أماني', t: 'صلح قبل الماتش', ico: '🤝', st: 0, pts: 0, end: '', obj: () => ['', '{اسمع|اسمعي} من §H حصل إيه', '{ارجع|ارجعي} ل§R {وقوله|وقوليلها}'][STO.rabie.st], pos: () => STO.rabie.st === 1 ? [G.karim.x, 0, G.karim.z] : [FR.rabie.x, 0, FR.rabie.z] }
 };
 const DONE = 9, ITEMS = { book: { x: -21.62, z: -0.98, y: 0.52, r: 0.5, c: [0.05, 0.16, 0.42] } };
 const actS = () => { const s = STO[G.sact]; return s && s.st > 0 && s.st < DONE ? s : null; };
@@ -2464,7 +2476,7 @@ const CHATS = [
   { w: () => G.quest >= 4 && G.t - (G.qT || 0) > 8, f: '§R', m: 'أنا مش {لاعب|لاعبة} النهاردة. متستنونيش.' },
   { w: () => STO.hamza.v === 2, f: 'مريم', m: 'يا جماعة عم صابر اللي واقف عند البوابة ضاعت منه محفظة فيها مصاريف بنته 💔 اللي يلاقيها يكلمه' },
   { w: () => STO.hammad.v === 3 && STO.hammad.st === DONE, f: '§H', m: 'هو مين اللي منزّل صور كشكولي على الجروب؟ 🤨' },
-  { w: () => G.quest === 6, f: '§H', m: 'الماتش كمان شوية ⚽ {اللي هيتأخر يقعد|اللي هتتأخر تقعد} احتياطي' },
+  { w: () => G.quest === 6, f: '§H', m: '{الماتش كمان شوية ⚽|ماتش الفولي كمان شوية 🏐} {اللي هيتأخر يقعد|اللي هتتأخر تقعد} احتياطي' },
   { w: () => STO.bilal.st === DONE && STO.bilal.pts > 3, f: '§B', m: 'العرض عدّى يا {رجالة|بنات} 🎉 شكراً {للي لحقني|للي لحقتني} بالشاحن' },
   { w: () => G.quest >= 7, f: 'بسملة', m: 'مين معاه محاضرة بكرة ٨ ونص؟ نتقابل ع البوابة ☕' }
 ];
@@ -2474,12 +2486,12 @@ function storyTick(dt) {
 }
 
 /* ---- people ---- */
-/* a girl gets four girl friends: new names, faces and clothes in every game */
-const GIRLN = ['خديجة', 'فاطمة', 'آية', 'ندى', 'سلمى', 'نور', 'حبيبة', 'رنا', 'يارا', 'جنى', 'شهد', 'روان', 'إسراء', 'هاجر', 'رحمة', 'ملك', 'دعاء', 'شيماء', 'زينب', 'عائشة'];
+/* a girl gets four girl friends: Nada (the closest one), Khadija, Reem and Amany. The same faces and clothes in every game */
+const GLOOK = 7, nmKey = t => String(t || '').trim().replace(/[أإآ]/g, 'ا').replace(/[ىئ]/g, 'ي').replace(/ة/g, 'ه');
 function spawnGirls(add) {
-  const R1 = Math.random, mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R1() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const N = mix(GIRLN.filter(n => n !== String(G.name || '').trim())), cov = mix([true, true, true, R1() < 0.4]), hd = mix(FJ), ho = mix(FHD), st = mix(['casual', 'smart', 'street', 'casual']); let i = 0;
-  const mk = (k, o) => { const j = i++, c = cov[j]; STO[k].n = N[j]; const w = cleanW('f', outfit(R1, 'f', c, st[j])); if (k === 'hammad') delete w.acc.pack; const g = add(Object.assign({ sex: 'f', kind: 'friend', tagAlways: true, near: true, rnd: R1, cover: c, fringe: false, body: 'f008', fit: w, head: c ? hd[j % hd.length] : ho[j % ho.length], glasses: !!(w.acc.glass || w.acc.sung), pack: null, name: N[j], label: N[j], tone: SKINT[1 + ((R1() * 4) | 0)], h: 0.95 + R1() * 0.05 }, o)); FR[k] = g; return g; };
+  const R1 = mulberry(GLOOK), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R1() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const cov = [true, true, false, true], hd = mix(FJ), ho = mix(FHD), st = ['smart', 'casual', 'street', 'casual'], me = nmKey(G.name); let i = 0;
+  const mk = (k, o) => { const j = i++, c = cov[j], nm = nmKey(STO[k].f) === me ? 'سلمى' : STO[k].f; STO[k].n = nm; const w = cleanW('f', outfit(R1, 'f', c, st[j])); if (k === 'hammad') delete w.acc.pack; const g = add(Object.assign({ sex: 'f', kind: 'friend', tagAlways: true, near: true, rnd: R1, cover: c, fringe: false, body: 'f008', fit: w, head: c ? hd[j % hd.length] : ho[j % ho.length], glasses: !!(w.acc.glass || w.acc.sung), pack: null, name: nm, label: nm, tone: SKINT[1 + ((R1() * 4) | 0)], h: 0.95 + R1() * 0.05 }, o)); FR[k] = g; return g; };
   G.karim = mk('hammad', { x: 11.3, z: -43.6, yaw: 2.6, kind: 'karim', st: 'cafe', talk: talkKarim, gest: 0 }); G.karim.label = G.karim.name + ' — صاحبتك'; G.karim.fit0 = G.karim.fit;
   mk('bilal', { x: 6.3, z: 47.3, yaw: 0.3, talk: talkBilal }); mk('hamza', { x: 20.5, z: -44.5, yaw: -0.9, talk: talkHamza }); mk('rabie', { x: 25.2, z: -31.2, yaw: 2.2, talk: talkRabie });
 }
@@ -2519,18 +2531,18 @@ async function talkBilal() {
   const nm = STO.bilal.n, s = STO.bilal; metF(nm);
   if (!s.st) {
     await say(nm, `يا ${G.name} {الحقني|الحقيني}! عندي بريزنتيشن بعد ساعة واللاب هيفصل، والشاحن نايم في البيت.`); const c = await choose(G.name, '...', ['{هتصرّفلك|هتصرّفلك} في شاحن', '{أجّل|أجّلي} العرض وخلاص؟', 'ربنا {معاك|معاكي}.. أنا {مستعجل|مستعجلة}']);
-    if (c === 2) { await say(nm, 'ماشي.. لو {لقيت|لقيتي} حد معاه شاحن أنا {واقف|واقفة} هنا 😔'); return; } if (c === 1) await say(nm, 'أأجّل إيه؟ الدكتور قال اللي يغيب ياخد صفر.'); await say(nm, 'سمعت إن عم أبو جبل عنده شاحن في أوضة الأمن. بس هو مش بيدّي حاجة لحد بسهولة..'); stGo('bilal', 1);
+    if (c === 2) { await say(nm, 'ماشي.. لو {لقيت|لقيتي} حد معاه شاحن أنا {واقف|واقفة} هنا 😔'); return; } if (c === 1) await say(nm, 'أأجّل إيه؟ الدكتور قال اللي يغيب ياخد صفر.'); await say(nm, 'سمعت إن §G {عنده شاحن في أوضة الأمن. بس هو مش بيدّي|عندها شاحن في أوضة الأمن. بس هي مش بتدّي} حاجة لحد بسهولة..'); stGo('bilal', 1);
   } else if (s.st === 2) {
     await say(nm, 'الشاحن! {إنت بطل|إنتي بطلة}. ثانية أوصّله.. تمام. طب {اسمعني|اسمعيني} بسرعة: أبدأ العرض إزاي؟'); let k = 0;
     const a = await choose(nm, 'أول جملة {تقترحها|تقترحيها} إيه؟', ['«مين فيكم اتأخر النهاردة بسبب المواصلات؟»', '«السلام عليكم، العرض أربعين سلايد»', '«أنا مش {محضّر|محضّرة} كويس بس هحاول»']); if (a === 0) { k++; await say(nm, 'حلوة! سؤال يخلّي القاعة كلها ترفع إيدها.'); } else await say(nm, a === 1 ? 'أربعين سلايد.. أنا نفسي هنام 😅 ماشي.' : 'هههه الصراحة راحة.. بس يمكن مش أول حاجة.');
     const b = await choose(nm, 'ولو الدكتور سألني سؤال مش {عارفه|عارفاه}؟', ['أألّف أي كلام بثقة', '«مش {متأكد|متأكدة}، هراجعها وأرد على حضرتك»', 'أعمل نفسي مش {سامع|سامعة}']); if (b === 1) { k++; await say(nm, 'صح.. أحسن من إني أغرق.'); } else await say(nm, 'أوكي.. ربنا يستر.'); G.busy = true;
-    await fade(1, 500); G.time = Math.min(17 * 60, G.time + 12); await wait(500); await fade(0, 500); s.v = k; await say(nm, k === 2 ? 'خلصت! ١٩ من ٢٠ والدكتور قال «عرض محترم» 🎉' : k === 1 ? 'خلصت.. ١٥ من ٢٠. كويسة جداً والله!' : 'عدّت.. ١١ من ٢٠. المهم إني مخدتش صفر.'); await say(nm, '{خد الشاحن رجّعه|خدي الشاحن رجّعيه} لعم أبو جبل {وقوله|وقوليله} شكراً. ودي عليّا.. كوباية شاي وساندوتش.'); G.energy = Math.min(100, G.energy + 25); stGo('bilal', 3);
-  } else if (s.st === DONE) await say(nm, ['المرة الجاية هحضّر من بدري.. وعد 😅', 'لو {احتجت|احتجتي} سلايدز شكلها حلو أنا {موجود|موجودة}.', 'اشتريت شاحن تاني بدل ما أتبهدل كده.'][Math.random() * 3 | 0]); else await say(nm, s.st === 1 ? 'عم أبو جبل واقف عند البوابة.. اللاب ٢٪ 😬' : 'الشاحن لازم يرجع لعم أبو جبل.');
+    await fade(1, 500); G.time = Math.min(17 * 60, G.time + 12); await wait(500); await fade(0, 500); s.v = k; await say(nm, k === 2 ? 'خلصت! ١٩ من ٢٠ والدكتور قال «عرض محترم» 🎉' : k === 1 ? 'خلصت.. ١٥ من ٢٠. كويسة جداً والله!' : 'عدّت.. ١١ من ٢٠. المهم إني مخدتش صفر.'); await say(nm, '{خد الشاحن رجّعه|خدي الشاحن رجّعيه} ل§G {وقوله|وقوليلها} شكراً. ودي عليّا.. كوباية شاي وساندوتش.'); G.energy = Math.min(100, G.energy + 25); stGo('bilal', 3);
+  } else if (s.st === DONE) await say(nm, ['المرة الجاية هحضّر من بدري.. وعد 😅', 'لو {احتجت|احتجتي} سلايدز شكلها حلو أنا {موجود|موجودة}.', 'اشتريت شاحن تاني بدل ما أتبهدل كده.'][Math.random() * 3 | 0]); else await say(nm, s.st === 1 ? '§G {واقف|واقفة} عند البوابة.. اللاب ٢٪ 😬' : 'الشاحن لازم يرجع ل§G.');
 }
 async function bilalGuard(nm) {
   const s = STO.bilal; if (s.st === 1) {
     for (;;) { const c = await choose(G.name, '...', ['محتاجين شاحن لاب ل§B، {عنده|عندها} عرض، وهرجّعه بعد ساعة', 'هات الشاحن بسرعة مفيش وقت!', '{أسيبلك|أسيبلك} الكارنيه ضمان وآخد الشاحن؟']); if (c === 1) { await say(nm, 'بالراحة كده.. «لو سمحت» الأول وبعدين نتكلم.'); continue; } await say(nm, c === 0 ? '§B {ابن|بنت} حلال. {خده|خديه}.. بس يرجع سليم.' : `الكارنيه خلّيه {معاك|معاكي} يا ${G.sex === 'f' ? 'بنتي' : 'ابني'}، كلمتك كفاية. {خد|خدي} الشاحن.`); break; } stGo('bilal', 2);
-  } else { await say(G.name, 'الشاحن أهو يا عم أبو جبل، و§B {بيشكرك|بتشكرك}.'); await say(nm, 'كده الأدب. اللي بيرجّع الحاجة في ميعادها ياخدها كل مرة.'); stEnd('bilal', 2 + s.v, s.v === 2 ? '{لحقت §B بالشاحن وظبطت له|لحقتي §B بالشاحن وظبطتي لها} العرض — ١٩ من ٢٠.' : '{لحقت|لحقتي} §B بالشاحن والعرض عدّى على خير.'); }
+  } else { await say(G.name, 'الشاحن أهو يا §G، و§B {بيشكرك|بتشكرك}.'); await say(nm, 'كده الأدب. اللي بيرجّع الحاجة في ميعادها ياخدها كل مرة.'); stEnd('bilal', 2 + s.v, s.v === 2 ? '{لحقت §B بالشاحن وظبطت له|لحقتي §B بالشاحن وظبطتي لها} العرض — ١٩ من ٢٠.' : '{لحقت|لحقتي} §B بالشاحن والعرض عدّى على خير.'); }
 }
 
 /* ---- 3. Hamza: the wallet ---- */
@@ -2539,11 +2551,11 @@ async function talkHamza() {
   if (!s.st) {
     await say(nm, '{بص|بصي} أنا لقيت إيه! محفظة واقعة ومحدش سأل عليها. فيها ٥٠٠ جنيه.'); const c = await choose(nm, 'نعمل إيه؟', ['نشوف فيها بطاقة ولا لأ', 'ندّيها للأمن', 'نفطر بيها ونقسم الباقي 😅']);
     if (c === 0) { await say(nm, '{استنى|استني}.. بطاقة باسم «صابر عبدالعال». ده الراجل اللي واقف برّه البوابة مستني بنته!'); await say(nm, 'عندي سكشن دلوقتي.. {توديها له إنت|توديها له إنتي}؟ أنا {واثق فيك|واثقة فيكي}.'); s.v = 1; stGo('hamza', 2); }
-    else if (c === 1) { await say(nm, '{معاك|معاكي} حق، ده الصح. {خدها|خديها} لعم أبو جبل.'); s.v = 1; stGo('hamza', 1); }
+    else if (c === 1) { await say(nm, '{معاك|معاكي} حق، ده الصح. {خدها|خديها} ل§G.'); s.v = 1; stGo('hamza', 1); }
     else { await say(nm, '{تصدّق|تصدّقي}.. لأ، ثانية. مش {مرتاح|مرتاحة} للموضوع ده.'); const d = await choose(nm, '{إنت شايف|إنتي شايفة} إيه؟', ['عندك حق.. نرجّعها لصاحبها', 'خلاص {يا عم هات|يا ستي هاتي} نصيبي']); if (d === 0) { await say(nm, 'كده أحسن. فيها بطاقة: «صابر عبدالعال».. اللي واقف برّه البوابة!'); s.v = 1; stGo('hamza', 2); } else { G.money += 250; toast('{خدت|خدتي} ٢٥٠ جنيه.. مش فلوسك', ''); s.v = 2; await say(nm, '...ماشي. بس أنا مش هنام النهاردة.'); stGo('hamza', 3); } }
   } else if (s.st === DONE) await say(nm, s.pts > 1 ? ['الدعوة اللي عم صابر دعاها لنا دي بفلوس الدنيا.', 'أنا من النهاردة أي حاجة ألاقيها هرجّعها على طول.'][Math.random() * 2 | 0] : 'لسه بفكر في الموضوع ده..'); else await say(nm, s.st === 3 ? 'بقول لك إيه.. أنا نصي معايا أهو. نرجّعهم؟ عم صابر لسه واقف برّه.' : '{وصّلتها؟ طمّنّي|وصّلتيها؟ طمّنيني}.');
 }
-async function hamzaGuard(nm) { await say(G.name, 'لقينا المحفظة دي عند الكافيتريا يا عم أبو جبل.'); await say(nm, `${G.sex === 'f' ? 'بنت أصول' : 'ابن أصول'}. وريني.. صابر عبدالعال؟ ده واقف برّه من الصبح مستني بنته. {ودّيهاله|ودّيهاله} بإيدك، هيفرح.`); stGo('hamza', 2); }
+async function hamzaGuard(nm) { await say(G.name, 'لقينا المحفظة دي عند الكافيتريا يا §G.'); await say(nm, `${G.sex === 'f' ? 'بنت أصول' : 'ابن أصول'}. وريني.. صابر عبدالعال؟ ده واقف برّه من الصبح مستني بنته. {ودّيهاله|ودّيهاله} بإيدك، هيفرح.`); stGo('hamza', 2); }
 async function hamzaSaber(nm) {
   const s = STO.hamza; if (s.st === 3) { const c = await choose(G.name, '...', ['يا حاج.. دي فلوسك. إحنا لقينا المحفظة {وغلطت|وغلطت}', '(امشي من غير ما {تتكلم|تتكلمي})']); if (c === 1) return; const back = Math.min(G.money, 250); G.money -= back; toast(`رجّعت ${back} جنيه`); await say(nm, 'دي مصاريف بنتي للترم..'); await say(nm, 'اللي يغلط ويرجع أحسن من اللي ميغلطش ويتكبّر. ربنا يسامحك يا ' + (G.sex === 'f' ? 'بنتي' : 'ابني') + '.'); stEnd('hamza', 2, '{غلطت|غلطتي} في الأول، بس {رجعت|رجعتي} لعم صابر {واعترفت|واعترفتي}.'); return; }
   await say(G.name, 'يا حاج، المحفظة دي بتاعتك؟'); await say(nm, 'محفظتي! يا ' + (G.sex === 'f' ? 'بنتي' : 'ابني') + ' دي فيها مصاريف الترم.. أنا كنت هقع من طولي.'); const c = await choose(nm, '{خد|خدي} الخمسين دي بالله عليك.', ['مستحيل يا حاج، دي أمانة', 'شكراً يا حاج ({خد|خدي} الخمسين)']);
@@ -2555,13 +2567,13 @@ async function talkRabie() {
   const nm = STO.rabie.n, s = STO.rabie; metF(nm);
   if (!s.st) {
     if (G.quest < 4) { await say(nm, 'أهلاً.. معلش مش في المود النهاردة. {كلمني|كلميني} بعدين.'); return; }
-    await say(nm, 'أنا مش {لاعب|لاعبة} النهاردة. §H {قال|قالت} قدام الناس كلها إني السبب في خسارة الماتش اللي فات.'); const c = await choose(G.name, '...', ['أكيد {مكانش يقصد، هكلّمه|مكانتش تقصد، هكلّمها}', 'بصراحة.. {هو عنده|هي عندها} حق؟ 😅', 'خلاص {انسى|انسي} الموضوع']); await say(nm, c === 0 ? '{كلّمه لو عايز|كلّميها لو عايزة}.. بس أنا مش هبدأ.' : c === 1 ? '{شفت؟ حتى إنت|شفتي؟ حتى إنتي}! ..طيب يمكن اتأخرت في الرجوع مرتين. تلاتة. بس {يقولهالي|تقولهالي} لوحدنا.' : 'أنسى إيه؟ دول كانوا أربعين {واحد|واحدة}!'); stGo('rabie', 1);
+    await say(nm, 'أنا مش {لاعب|لاعبة} النهاردة. §H {قال|قالت} قدام الناس كلها إني السبب في خسارة الماتش اللي فات.'); const c = await choose(G.name, '...', ['أكيد {مكانش يقصد، هكلّمه|مكانتش تقصد، هكلّمها}', 'بصراحة.. {هو عنده|هي عندها} حق؟ 😅', 'خلاص {انسى|انسي} الموضوع']); await say(nm, c === 0 ? '{كلّمه لو عايز|كلّميها لو عايزة}.. بس أنا مش هبدأ.' : c === 1 ? '{شفت؟ حتى إنت|شفتي؟ حتى إنتي}! ..طيب يمكن {اتأخرت في الرجوع|ضيّعت الإرسال} مرتين. تلاتة. بس {يقولهالي|تقولهالي} لوحدنا.' : 'أنسى إيه؟ دول كانوا أربعين {واحد|واحدة}!'); stGo('rabie', 1);
   } else if (s.st === 2) {
     if (s.v === 1) { await say(nm, 'يعني {قال|قالت} كده؟ خلاص.. أنا مش {داخل|داخلة} الملعب ده تاني.'); const c = await choose(G.name, '...', ['ثانية.. أنا اللي نقلت الكلام غلط، {هو معترف إنه غلطان|هي معترفة إنها غلطانة}', 'زي ما {تحب|تحبي}']); if (c === 1) { stEnd('rabie', 0, 'الكلام اتنقل غلط، و§R {ملعبش|ملعبتش}.'); return; } await say(nm, '{كنت هتولّعها|كنتي هتولّعيها}.. بس شكراً إنك {قلت|قلتي} الحقيقة.'); s.v = 0; }
     const c = await choose(nm, 'طب {هو قال|هي قالت} إيه بالظبط؟', ['{قال إنه غلط ومستنيك|قالت إنها غلطت ومستنياكي} في الملعب', 'تعالوا نشرب شاي عند عم حسن وتتصافوا (−١٦ ج)']);
-    if (c === 1 && G.money >= 16) { G.busy = true; G.money -= 16; toast('اتنين شاي (−١٦ ج)'); await fade(1, 500); G.time = Math.min(17 * 60, G.time + 10); await wait(500); await fade(0, 500); await say(STO.hammad.n, 'حقك عليّا يا §R.. كنت {متنرفز|متنرفزة} وقلتها قدام الناس، وده غلط.'); if (s.v === 2) await say(STO.hammad.n, `بس ثانية.. ${G.name} {قالّي إنك إنت اللي آسف|قالتلي إنك إنتي اللي آسفة}! 😂`); await say(nm, 'خلاص {يا عم|يا ستي} صافي يا لبن. بس {تسيبلي|تسيبيلي} الجناح الشمال.'); stEnd('rabie', 4, '{صالحت|صالحتي} §R على §H حوالين كوباية شاي، {ولعب|ولعبت} معاكم.'); }
-    else { if (c === 1) await say(nm, 'محفظتك فاضية {يا بطل|يا بطلة} 😄 خلاص هنروح على الملعب على طول.'); await say(nm, 'لو {هو معترف|هي معترفة} يبقى خلاص. {قوله يحجزلي|قوليلها تحجزلي} الجناح الشمال.'); stEnd('rabie', 3, '{وصّلت|وصّلتي} اعتذار §H ل§R، {ورجع يلعب|ورجعت تلعب}.'); } G.rabie = true;
-  } else if (s.st === DONE) await say(nm, G.rabie ? ['النهاردة هرجع أدافع.. وعد.', '§H {ده قلبه|دي قلبها} أبيض والله.', 'الجناح الشمال محجوز.'][Math.random() * 3 | 0] : 'مش {عايز|عايزة} أتكلم في الموضوع ده.'); else await say(nm, '{كلّمت|كلّمتي} §H؟');
+    if (c === 1 && G.money >= 16) { G.busy = true; G.money -= 16; toast('اتنين شاي (−١٦ ج)'); await fade(1, 500); G.time = Math.min(17 * 60, G.time + 10); await wait(500); await fade(0, 500); await say(STO.hammad.n, 'حقك عليّا يا §R.. كنت {متنرفز|متنرفزة} وقلتها قدام الناس، وده غلط.'); if (s.v === 2) await say(STO.hammad.n, `بس ثانية.. ${G.name} {قالّي إنك إنت اللي آسف|قالتلي إنك إنتي اللي آسفة}! 😂`); await say(nm, 'خلاص {يا عم|يا ستي} صافي يا لبن. بس {تسيبلي الجناح الشمال|تسيبيلي أول إرسال}.'); stEnd('rabie', 4, '{صالحت|صالحتي} §R على §H حوالين كوباية شاي، {ولعب|ولعبت} معاكم.'); }
+    else { if (c === 1) await say(nm, 'محفظتك فاضية {يا بطل|يا بطلة} 😄 خلاص هنروح على الملعب على طول.'); await say(nm, 'لو {هو معترف|هي معترفة} يبقى خلاص. {قوله يحجزلي الجناح الشمال|قوليلها تحجزلي أول إرسال}.'); stEnd('rabie', 3, '{وصّلت|وصّلتي} اعتذار §H ل§R، {ورجع يلعب|ورجعت تلعب}.'); } G.rabie = true;
+  } else if (s.st === DONE) await say(nm, G.rabie ? ['النهاردة {هرجع أدافع|مش هضيّع ولا إرسال}.. وعد.', '§H {ده قلبه|دي قلبها} أبيض والله.', '{الجناح الشمال محجوز|أول إرسال النهاردة بتاعي}.'][Math.random() * 3 | 0] : 'مش {عايز|عايزة} أتكلم في الموضوع ده.'); else await say(nm, '{كلّمت|كلّمتي} §H؟');
 }
 async function rabieHammad(nm) {
   const s = STO.rabie; await say(G.name, '§R {زعلان منك|زعلانة منك} على كلام الماتش اللي فات.'); await say(nm, 'أنا كنت {متنرفز.. وهو كمان ساب الملعب ومشي|متنرفزة.. وهي كمان سابت الملعب ومشيت}! بس.. آه، مكانش ينفع أقولها قدام الناس.'); const c = await choose(G.name, '...', ['كلمة حلوة منك تخلّص الموضوع', '{هو قال عليك|هي قالت عليكي} كلام وحش على فكرة', '{هو قالّي إنه آسف|هي قالتلي إنها آسفة} (كدبة بيضا)']);
@@ -2618,6 +2630,137 @@ function folTick(dt) {
   if (FOL.t > FOL.at && FOL.calm > 2.5) { if (store('est_fol') !== null) { FOL.done = true; return; } folShow(); }
 }
 
+/* ================= Volleyball: the match when the player is a girl (boys play football) ================= */
+const VB = { net: 2.24, r: 0.105, hl: 9, hw: 4.5, g: 8.2, floor: 0.09, st: 'dead', t: 0, n: 0, side: -1, last: null, who: null, c: null, k: '', serve: 0, si: [0, 0], buf: -9, hs: false, said: false,
+  H0: [[-2.4, -2.7], [-2.4, 2.7], [-7.2, -2.8], [-7.2, 2.8], [-7.6, 0]], H1: [[2.4, -2.7], [2.4, 2.7], [4.6, 0], [7.2, -2.8], [7.2, 2.8]], I0: [[-2.8, -2.3], [-2.8, 2.3], [-6.8, 0]] };
+const vbOn = () => G.sex === 'f', vbTeam = t => FB.pl.filter(f => f.team === t), vbDir = t => t === 0 ? 1 : -1; // the way a team attacks along x
+const vbIn = (x, z, m) => Math.abs(x - PITCH.x) < VB.hl + (m || 0) && Math.abs(z - PITCH.z) < VB.hw + (m || 0);
+const vbRnd = (a, b) => a + Math.random() * (b - a);
+/* is the player standing on the court, and on which side */
+function vbHuman() { const p = G.p; if (G.state !== 'play' || p.seat || p.pray || G.dlg || G.busy) return null; const lx = p.x - PITCH.x; if (Math.abs(lx) > 11.5 || Math.abs(p.z - PITCH.z) > 7.2) return null; return { x: p.x, z: p.z, team: FB.match ? 0 : lx < 0 ? 0 : 1, human: true }; }
+function vbHomes(match) { for (const t of [0, 1]) { const H = t ? VB.H1 : match ? VB.H0 : VB.I0; vbTeam(t).forEach((f, i) => { f.home = H[i % H.length]; f.role = 'f'; if (match) { f.x = PITCH.x + f.home[0]; f.z = PITCH.z + f.home[1]; f.fvx = f.fvz = 0; } }); } }
+function vbStart(match) { Object.assign(VB, { st: 'dead', t: match ? -2.6 : 0.6, n: 0, last: null, who: null, c: null, k: '', serve: 0, si: [0, 0], buf: -9, hs: false, miss: 0, hp: false, tot: 0, srv0: false, srv: null, over: false, netHit: false }); const b = FB.ball; b.x = PITCH.x - 8.6; b.z = PITCH.z + 0.4; b.y = VB.floor + VB.r; b.vx = b.vy = b.vz = 0; vbHomes(match); }
+
+/* ---------- flight ---------- */
+const vbAt = t => { const b = FB.ball; return [b.x + b.vx * t, b.y + b.vy * t - VB.g * t * t / 2, b.z + b.vz * t]; };
+/* time until the ball comes down to height h */
+function vbFall(h) { const b = FB.ball, d = b.vy * b.vy + 2 * VB.g * (b.y - h); return d < 0 ? 0 : (b.vy + Math.sqrt(d)) / VB.g; }
+/* send the ball so that it reaches (x,y,z) after T seconds; a ball over the net gets as much height as it needs */
+function vbSend(x, y, z, T, over) {
+  const b = FB.ball, g = VB.g; for (let i = 0; i < 60; i++) {
+    b.vx = (x - b.x) / T; b.vz = (z - b.z) / T; b.vy = (y - b.y + g * T * T / 2) / T; if (!over || over === 'low') break;
+    const tc = (PITCH.x - b.x) / b.vx; if (!(tc > 0 && tc < T) || b.y + b.vy * tc - g * tc * tc / 2 > VB.net + 0.2) break; T += 0.04;
+  }
+  VB.st = 'fly'; VB.t = 0; if (Math.hypot(b.x - G.p.x, b.z - G.p.z) < 40) AU.pop(over === 'spike' ? 1 : 0.6);
+}
+/* after a touch: count it, find where the ball can be played next and who goes for it */
+function vbPlan(by, kind, hy, over) {
+  const P = PITCH, team = by.team, to = over ? 1 - team : team; VB.n = over ? 0 : VB.n + 1; VB.last = by; VB.k = kind; VB.tot = kind === 'serve' ? 0 : (VB.tot || 0) + 1; if (by.human) VB.hp = true; else if (by.team === 0) VB.hp = false; VB.side = to; VB.tol = 0;
+  const tc = vbFall(hy), c = vbAt(tc), gl = vbAt(vbFall(VB.floor + VB.r)); VB.c = { t: tc, x: c[0], y: hy, z: c[2] }; VB.gr = gl; VB.who = null; VB.rt = vbRnd(0.08, 0.26);
+  const sideOk = (c[0] - P.x) * vbDir(to) < 0.1; if (!sideOk) return; if (over && !vbIn(gl[0], gl[2], 0.45) && Math.random() < 0.8) { VB.out = true; } else VB.out = false;
+  const h = vbHuman(); let best = null, bd = 1e9; for (const f of vbTeam(to)) { if (f === by) continue; const d = Math.hypot(f.x - c[0], f.z - c[2]); if (d < bd) { bd = d; best = f; } }
+  if (h && h.team === to && !by.human && (FB.match || Math.hypot(h.x - c[0], h.z - c[2]) < 2.2)) { const d = Math.hypot(h.x - c[0], h.z - c[2]); if (d < Math.max(1.3, 4.0 - (VB.miss || 0) * 0.9) && d * 0.8 < bd) { VB.who = h; VB.miss = (VB.miss || 0) + 1; return; } }
+  if (!VB.out) VB.who = best;
+}
+/* where a ball over the net should land, by the free space on the other side */
+function vbTarget(team, deep) { let b = null, bs = -1; const o = vbTeam(1 - team), d = vbDir(team), h = vbHuman(); for (let i = 0; i < 4; i++) { const x = PITCH.x + d * vbRnd(deep ? 4.4 : 2.6, 8.2), z = PITCH.z + vbRnd(-3.9, 3.9); let m = 9; for (const f of o) m = Math.min(m, Math.hypot(f.x - x, f.z - z)); if (h && h.team !== team) m = Math.min(m, Math.hypot(h.x - x, h.z - z)); const s = m + Math.random() * 3; if (s > bs) { bs = s; b = [x, z]; } } return b; }
+
+/* ---------- touches ---------- */
+function vbTouch(f, kind) { f.vk = 1; f.vt = kind; }
+function vbOver(f, kind, y) { // over the net
+  const d = vbDir(f.team), hard = kind === 'spike', T = hard ? (f.team === 0 ? vbRnd(0.68, 0.86) : vbRnd(0.92, 1.15)) : kind === 'serve' ? vbRnd(1.45, 1.75) : vbRnd(1.55, 1.95), q = vbTarget(f.team, hard || kind === 'serve'), e = Math.random(), bad = FB.match ? (hard ? 0.10 : 0.06) : 0.02;
+  FB.ball.y = Math.max(FB.ball.y, y); if (e < bad * 0.45) { vbSend(PITCH.x + d * 3, 0.3, q[1], 0.8, 'low'); vbPlan(f, kind, 0.9, true); return; } if (e < bad) { q[0] = PITCH.x + d * vbRnd(9.8, 11); }
+  vbSend(q[0], VB.floor + VB.r, q[1], T, hard ? 'spike' : 'lob'); vbPlan(f, kind, hard ? 0.78 : 0.98, true);
+}
+function vbPlay(f) { // one of the girls reaches the ball
+  const n = VB.n, d = vbDir(f.team), k = VB.k, h = vbHuman(), P = PITCH, tired = Math.min(0.3, (VB.tot || 0) * 0.008); const ok = !FB.match ? 0.96 : n > 0 ? 0.975 : k === 'spike' ? (f.team ? 0.68 : 0.72) : k === 'human' ? 0.93 : k === 'serve' ? 0.93 : 0.955;
+  if (n === 0) {
+    vbTouch(f, 'dig'); if (Math.random() > ok - tired) { vbSend(f.x + vbRnd(-5, 5) - d * 2, VB.floor + VB.r, f.z + (Math.random() < 0.5 ? -1 : 1) * vbRnd(4, 7), vbRnd(0.9, 1.2)); vbPlan(f, 'shank', 0.5, false); VB.who = null; return; }
+    VB.hp = false; vbSend(P.x - d * vbRnd(1.5, 2.3), 2.0, P.z + vbRnd(-1.9, 1.9), vbRnd(1.2, 1.4)); vbPlan(f, 'pass', 2.0, false);
+  } else if (n === 1) {
+    vbTouch(f, 'set'); if (Math.random() < 0.10) { vbOver(f, 'tip', 2.05); return; }
+    const mine = h && h.team === f.team && FB.match && Math.random() < ((VB.miss || 0) > 1 ? 0.2 : 0.6) && (P.x - h.x) * d < 6.2, z = mine ? clamp(h.z, P.z - 3.4, P.z + 3.4) : P.z + (FB.ball.z > P.z ? -1 : 1) * vbRnd(1.4, 3.0), x = P.x - d * vbRnd(0.95, 1.35);
+    vbSend(x, mine ? 2.35 : 2.6, z, mine ? 1.65 : vbRnd(1.2, 1.4)); vbPlan(f, 'set', mine ? 2.35 : 2.6, false); if (mine) VB.who = h;
+  } else { const c = VB.c.y > 2.2 && Math.abs(f.x - P.x) < 3; vbTouch(f, c ? 'spike' : 'set'); vbOver(f, c && Math.random() < 0.8 ? 'spike' : 'tip', c ? 2.6 : 2.0); }
+}
+/* the player presses the button: serve, hit the ball now, or wait a moment for it */
+function vbPress() {
+  const p = G.p; if (p.seat || G.state !== 'play') return false; if (VB.st === 'hold' && VB.hs) { vbServe(vbHuman() || { x: p.x, z: p.z, team: 0, human: true }); return true; }
+  if (vbHit()) return true; VB.buf = G.t; const b = FB.ball; if (Math.hypot(b.x - p.x, b.z - p.z) < 5 && G.me && !(G.me.vk > 0.2)) vbTouch(G.me, b.y > 1.7 ? 'set' : 'dig'); return false;
+}
+function vbReach() { const b = FB.ball, p = G.p, y = b.y - (p.fy || 0) - p.y; return Math.hypot(b.x - p.x, b.z - p.z) < 1.5 && y > 0.22 && y < 2.95; }
+function vbHit() {
+  const h = vbHuman(), b = FB.ball, p = G.p; if (!h || VB.st !== 'fly' || VB.last && VB.last.human || !vbReach() || VB.t < 0.12) return false; if (FB.match && (b.x - PITCH.x) > 0.15) return false; if (VB.k === 'shank' && b.y < 0.4) return false;
+  const d = vbDir(h.team), near = (PITCH.x - p.x) * d < 3.6, off = Math.hypot(b.x - p.x, b.z - p.z), spike = near && b.y > 1.85, fx = Math.max(0.45, Math.sin(p.yaw) * d), fz = -Math.cos(p.yaw), D = spike ? vbRnd(5.2, 7.4) : clamp(5.6 + (p.pitch + 0.12) * 7, 3.2, 7.8), gx = PITCH.x + d * D, e = 0.25 + off * 0.45;
+  const gz = clamp(b.z + fz / fx * Math.abs(gx - b.x), PITCH.z - 4.0, PITCH.z + 4.0) + vbRnd(-e, e); if (G.me) { vbTouch(G.me, spike ? 'spike' : b.y > 1.75 ? 'set' : 'dig'); p.by = Math.atan2(d, clamp(fz / fx, -1, 1)); if (spike && p.y <= 0.001) { p.vy = 2.6; p.y = 0.002; } }
+  VB.buf = -9; VB.hk = spike ? 'spike' : ''; b.y = Math.max(b.y, spike ? 2.45 : 0.8); vbSend(gx + vbRnd(-e, e) * 0.6, VB.floor + VB.r, gz, spike ? vbRnd(0.72, 0.88) : vbRnd(1.45, 1.75), spike ? 'spike' : 'lob'); vbPlan(h, spike ? 'spike' : 'human', spike ? 0.78 : 0.98, true); FB.last = 'human'; VB.miss = 0; return true;
+}
+
+/* ---------- rally ---------- */
+function vbServe(f) { const d = vbDir(f.team), b = FB.ball, w = f.human ? G.me : f; if (w) vbTouch(w, 'spike'); VB.hs = false; VB.hk = ''; VB.n = 0; b.x = f.x + d * 0.4; b.z = f.z; b.y = 2.2;
+  if (f.human) { const p = G.p, fx = Math.max(0.45, Math.sin(p.yaw) * d), D = clamp(6 + (p.pitch + 0.12) * 7, 3.6, 7.8), gx = PITCH.x + d * D, gz = clamp(b.z - Math.cos(p.yaw) / fx * Math.abs(gx - b.x), PITCH.z - 4, PITCH.z + 4) + vbRnd(-0.5, 0.5); p.by = Math.atan2(d, 0); vbSend(gx, VB.floor + VB.r, gz, vbRnd(1.35, 1.6), 'lob'); vbPlan(f, 'serve', 0.98, true); FB.last = 'human'; } else vbOver(f, 'serve', 2.2); }
+function vbPoint(t, why) {
+  if (VB.st !== 'fly') return; VB.st = 'dead'; VB.t = 0; VB.who = null; const m = FB.match, near = Math.hypot(FB.ball.x - G.p.x, FB.ball.z - G.p.z) < 45, mine = t === 0 && VB.hp; if (VB.serve !== t) VB.si[t]++; VB.serve = t; if (!m) { if (near) AU.whistle(1); return; }
+  m.score[t]++; if (t === 0) { FB.goalT = G.t; AU.cheer(); } if (mine) { G.goals++; toast(VB.hk === 'spike' ? 'نقطتك إنتي! ضربة ساحقة 🔥' : 'نقطتك إنتي! 🔥', 'good'); } else toast(t === 0 ? 'نقطة لفريقك! ' + why : 'نقطة للأزرق.. ' + why, t === 0 ? 'good' : ''); updScore(); AU.whistle(1);
+  if (m.t <= 0) { if (m.score[0] !== m.score[1]) { VB.over = true; endMatch(); } else toast('تعادل! النقطة الجاية هي اللي هتحسم 🔥', 'good'); }
+}
+function vbUpdate(dt) {
+  const b = FB.ball, P = PITCH, m = FB.match, p = G.p, FY = VB.floor + VB.r; if (Math.hypot(p.x - P.x, p.z - P.z) > 110 && !m) return;
+  if (m && m.t > 0 && !(VB.st === 'dead' && VB.t < 0)) { m.t -= dt; if ((m.t | 0) !== m.lt) { m.lt = m.t | 0; updScore(); } }
+  VB.t += dt; const px = b.x, L0 = vbTeam(VB.serve), hh = vbHuman();
+  if (VB.st === 'hold') { const s = VB.srv; if (VB.hs) { if (!hh) { VB.t = 0; } const h = G.p; b.x = h.x + Math.sin(h.by) * 0.34; b.z = h.z + Math.cos(h.by) * 0.34; b.y = (h.fy || 0) + 1.12 + h.y; if (G.me) { G.me.vk = Math.max(G.me.vk || 0, 0.6); G.me.vt = 'hold'; } if (VB.t > 6 && hh) vbServe(hh); }
+    else if (s) { const d = vbDir(s.team); b.x = s.x + d * 0.34; b.z = s.z; b.y = 1.2; s.vk = Math.max(s.vk || 0, 0.6); s.vt = 'hold'; if (VB.t > 1.0) vbServe(s); } if (VB.st === 'hold') b.vx = b.vy = b.vz = 0; }
+  else {
+    b.vy -= VB.g * dt; b.x += b.vx * dt; b.y += b.vy * dt + VB.g * dt * dt / 2; b.z += b.vz * dt; let lx = b.x - P.x, lz = b.z - P.z;
+    if ((px - P.x) * lx <= 0 && px !== b.x && Math.abs(lz) < 5 && b.y < VB.net + 0.04) { if (VB.st !== 'toss' && b.y > 1.1) { lx = Math.sign(px - P.x || -1) * 0.12; b.vx *= -0.12; b.vz *= 0.3; b.vy = Math.min(b.vy, 0); VB.netHit = true; VB.who = null; } }
+    if (Math.abs(lx) > 21.2) { lx = Math.sign(lx) * 21.2; b.vx *= -0.5; } if (Math.abs(lz) > 9.25) { lz = Math.sign(lz) * 9.25; b.vz *= -0.5; } b.x = P.x + lx; b.z = P.z + lz;
+    if (b.y < FY) { b.y = FY; if (VB.st === 'fly') { const t = VB.last ? VB.last.team : 0, inn = vbIn(b.x, b.z, VB.r), side = lx < 0 ? 0 : 1; if (VB.netHit) vbPoint(1 - t, 'الكورة في الشبكة'); else if (!inn) vbPoint(1 - t, 'الكورة برّه'); else if (side === t) vbPoint(1 - t, ''); else vbPoint(t, ''); VB.netHit = false; } if (b.vy < -1) { b.vy *= -0.62; if (Math.hypot(b.x - p.x, b.z - p.z) < 30) AU.pop(0.25); } else b.vy = 0; const f = Math.exp(-1.1 * dt); b.vx *= f; b.vz *= f; b.vx *= 0.93; b.vz *= 0.93; }
+  }
+  b.spin += Math.hypot(b.vx, b.vz) * dt * 3;
+  if (VB.st === 'dead' && !(m && G.busy && VB.t < 0)) { if (VB.t > 0.3 && !VB.srv0) { const h = m && VB.serve === 0 && VB.si[0] % (L0.length + 1) === 0; VB.srv0 = true; VB.srv = h ? null : L0[(VB.si[VB.serve] + (m && VB.serve === 0 ? L0.length : 0)) % L0.length]; VB.hs = !!h; if (h && !VB.over) toast(G.touch ? 'دورك في الإرسال — {دوس|دوسي} 🏐' : 'دورك في الإرسال — كليك شمال'); }
+    if (VB.t > 1.6 && VB.srv0) { const h = VB.hs, s = h ? G.p : VB.srv; if (s && (h || Math.hypot(s.x - P.x + vbDir(s.team) * 9.35, s.z - P.z - s.home[1]) < 0.8 || VB.t > 4)) { const T = 0.8, d = vbDir(VB.serve); b.vx = (s.x + d * 0.34 - b.x) / T; b.vz = (s.z - b.z) / T; b.vy = (1.15 - b.y + VB.g * T * T / 2) / T; VB.st = 'toss'; VB.t = 0; } } }
+  else if (VB.st === 'toss' && VB.t > 0.8) { VB.st = 'hold'; VB.t = 0; VB.srv0 = false; }
+  if (VB.st === 'fly' && VB.c) { const w = VB.who, c = VB.c; if (G.t - VB.buf < 0.45) vbHit(); if (VB.st === 'fly' && w && !w.human && VB.t >= c.t && VB.who === w) { const d = Math.hypot(w.x - b.x, w.z - b.z); if (d < 0.95) vbPlay(w); else if (b.y < 0.5) VB.who = null; }
+    if (VB.who && VB.who.human && VB.n > 0 && VB.t > c.t + 0.12 && b.y > 0.9 && hh && Math.hypot(hh.x - b.x, hh.z - b.z) > 1.6) { let q = null, bd = 1.7; for (const f of vbTeam(VB.side)) { const d = Math.hypot(f.x - b.x, f.z - b.z); if (f !== VB.last && d < bd) { bd = d; q = f; } } if (q) VB.who = q; } } // a friend saves the ball that the player did not go for
+  vbMove(dt); if (G.me) vbArm(G.me, dt, VB.who && VB.who.human && VB.st === 'fly' && hh && Math.hypot(hh.x - b.x, hh.z - b.z) < 1.8);
+}
+function vbArm(f, dt, me) { // arms come up shortly before the ball arrives
+  const pre = VB.st === 'fly' && VB.c && (me || VB.who === f) && VB.c.t - VB.t < 0.42 && VB.t < VB.c.t + 0.25; if (pre) { if (!(f.vk > 0.25)) f.vt = VB.c.y > 2.3 && !me ? 'spike' : VB.c.y > 1.5 ? 'set' : 'dig'; f.vk = Math.min(0.92, (f.vk || 0) + dt * 3.4); } else if (f.vk > 0) f.vk = Math.max(0, f.vk - dt * 2.6);
+}
+function vbMove(dt) {
+  const b = FB.ball, P = PITCH, S = VB.st;
+  for (const f of FB.pl) {
+    const d = vbDir(f.team); let tx = P.x + f.home[0], tz = P.z + f.home[1], max = 2.6; const go = S === 'fly' && VB.who === f && VB.t > (VB.rt || 0);
+    if (S === 'fly' && VB.c) { tz += clamp(VB.c.z - P.z, -3, 3) * 0.16; tx += (VB.side === f.team && VB.n > 0 ? d * 0.5 : 0); } if (go) { tx = VB.c.x - d * 0.3; tz = VB.c.z; max = 5.2; } else if (VB.srv === f && (S === 'dead' || S === 'hold' || S === 'toss')) { tx = P.x - d * 9.35; tz = P.z + f.home[1]; max = 3.4; }
+    let dx = tx - f.x, dz = tz - f.z; const L = Math.hypot(dx, dz), want = L > 0.12 ? Math.min(max, L * 4.2) : 0; if (L > 0) { dx /= L; dz /= L; } const k = Math.min(1, dt * (go ? 9 : 6)); f.fvx += (dx * want - f.fvx) * k; f.fvz += (dz * want - f.fvz) * k;
+    for (const o of FB.pl) if (o !== f) { const ox = f.x - o.x, oz = f.z - o.z, e = Math.hypot(ox, oz); if (e < 0.7 && e > 0.01) { f.x += ox / e * (0.7 - e) * 0.4; f.z += oz / e * (0.7 - e) * 0.4; } } { const p = G.p, ox = f.x - p.x, oz = f.z - p.z, e = Math.hypot(ox, oz); if (e < 0.62 && e > 0.01) { f.x += ox / e * (0.62 - e); f.z += oz / e * (0.62 - e); } }
+    f.x += f.fvx * dt; f.z += f.fvz * dt; f.x = d > 0 ? clamp(f.x, P.x - 14, P.x - 0.45) : clamp(f.x, P.x + 0.45, P.x + 14); f.z = clamp(f.z, P.z - 8.6, P.z + 8.6);
+    const sp = Math.hypot(f.fvx, f.fvz), ty = sp > 1.6 ? Math.atan2(f.fvx, f.fvz) : Math.atan2(b.x - f.x || d, b.z - f.z), net = Math.atan2(d, clamp((b.z - f.z) * 0.12, -0.5, 0.5)); f.yaw += angd(f.vk > 0.15 ? net : ty, f.yaw) * Math.min(1, dt * 10);
+    vbArm(f, dt); const sk = f.vt === 'spike' ? f.vk || 0 : 0; f.vj = lerp(f.vj || 0, S !== 'hold' && sk > 0.45 && Math.abs(f.x - P.x) < 3 ? 0.36 : 0, Math.min(1, dt * 9)); f.rootDy = f.vj < 0.005 ? 0 : f.vj;
+  }
+}
+
+/* ---------- pose: knees and body before, arms (two-bone reach) after the palette is built ---------- */
+function vbBody(c, add) { const k = clamp(c.vk, 0, 1), I = CH.I; if (c.vt === 'dig') { const q = k * 0.42; add(I.LThigh, 0, -q * 1.25); add(I.RThigh, 0, -q * 1.25); add(I.LCalf, 0, q * 2.1); add(I.RCalf, 0, q * 2.1); add(I.LFoot, 0, -q * 0.85); add(I.RFoot, 0, -q * 0.85); add(I.Spine, 0, k * 0.16); add(I.Neck, 0, -k * 0.2); return -0.86 * (1 - Math.cos(q)) * 0.95; } if (c.vt === 'set' || c.vt === 'spike') { add(I.Head, 0, -k * 0.32); add(I.Spine1, 0, c.vt === 'spike' ? (k > 0.8 ? 0.16 : -0.08) * k : -0.05 * k); } return 0; }
+function vbArms(c) {
+  const P = c.pal, I = CH.I, R0 = CH.rest[c.sx], pt = b => [R0[b * 12 + 3], R0[b * 12 + 7], R0[b * 12 + 11]], w = clamp(c.vk * 1.35, 0, 1), k = w * w * (3 - 2 * w), sh = R0[I.LUArm * 12 + 7], hip = bonePt(P, I.Pelvis, pt(I.Pelvis)), dy = hip[1] - pt(I.Pelvis)[1];
+  for (const s of [1, -1]) {
+    const L = s > 0 ? 'L' : 'R', ua = I[L + 'UArm'], fa = I[L + 'FArm'], ha = I[L + 'Hand'], rs = pt(ua), re = pt(fa), rw = pt(ha), S = bonePt(P, I[L + 'Clav'], rs), E = bonePt(P, ua, re), W0 = bonePt(P, fa, rw); let T, pole = [s * 0.6, -0.4, -0.5];
+    if (c.vt === 'dig') { T = [s * 0.035, sh - 0.33 + dy, 0.50]; pole = [s * 0.5, -0.8, 0.1]; } else if (c.vt === 'set') { T = [s * 0.12, sh + 0.43 + dy, 0.20]; pole = [s * 1, 0.1, 0.35]; } else if (c.vt === 'hold') T = s > 0 ? [0.06, sh - 0.26 + dy, 0.33] : [-0.10, sh - 0.22 + dy, 0.32];
+    else { const up = c.vk > 0.86 || !(c.vk > 0); T = s < 0 ? (c.vk > 0.93 ? [-0.12, sh + 0.52 + dy, 0.18] : c.vk > 0.5 && c.vk <= 0.93 && VB.who !== c ? [-0.05, sh + 0.05 + dy, 0.46] : [-0.24, sh + 0.36 + dy, -0.10]) : [0.16, sh + (up ? 0.1 : 0.34) + dy, 0.34]; pole = s < 0 ? [-1, 0.2, -0.3] : [0.8, -0.3, 0]; }
+    const mid = [0, 1, 2].map(i => (S[i] + W0[i]) / 2), p0 = nz3(sub3(E, mid)), pl = nz3([0, 1, 2].map(i => p0[i] + (pole[i] - p0[i]) * k)), W = [0, 1, 2].map(i => W0[i] + (T[i] - W0[i]) * k);
+    limb(P, ua, fa, S, W, pl, rs, re, rw, [0, 0, -1]); for (const q of [ha, ...['0', '01', '1', '11', '2', '21'].map(e => I[L + 'Finger' + e])]) for (let i = 0; i < 12; i++) P[q * 12 + i] = P[fa * 12 + i];
+  }
+}
+
+/* ---------- drawing: court, net, ball and the ring that shows where to stand ---------- */
+function vbDraw() {
+  const P = PITCH, b = FB.ball; M4.ident(_m); M4.translate(_m, P.x, 0, P.z); for (const x of PR.vcourt) R.inst(x, _m, 1, 1, 1, 0); M4.ident(_m); M4.translate(_m, b.x, b.y, b.z); M4.rotY(_m, Math.atan2(b.vx, b.vz) || 0); M4.rotX(_m, b.spin); M4.scale(_m, VB.r * 2, VB.r * 2, VB.r * 2); for (const x of PR.vball) R.inst(x, _m, 1, 1, 1, 0);
+  if (FB.match && VB.st === 'fly' && VB.c && VB.who && VB.side === 0 && VB.t < VB.c.t + 0.3) { const h = VB.who.human, k = clamp((VB.c.t - VB.t) / 1.2, 0, 1), s = h ? 0.55 + k * 0.75 : 0.32; M4.ident(_m); M4.translate(_m, VB.c.x, VB.floor + 0.012, VB.c.z); M4.scale(_m, s, 1, s); for (const x of PR.vring) R.inst(x, _m, h ? 1.0 : 0.85, h ? 0.72 : 0.85, h ? 0.05 : 0.85, 0); }
+}
+/* does the button prompt show? */
+const vbNear = () => { const h = vbHuman(); if (!h) return false; if (VB.st === 'hold' && VB.hs) return true; return VB.st === 'fly' && !(VB.last && VB.last.human) && (VB.who && VB.who.human && VB.c.t - VB.t < 1.0 || vbReach() && (!FB.match || VB.side === 0)); };
+
 /* ================= Game ================= */
 const $ = id => document.getElementById(id);
 const DEPTS = [
@@ -2639,16 +2782,16 @@ const DEPTS = [
     lab: { q: 'المعدل الطبيعي لنبض القلب وقت الراحة (نبضة/دقيقة)؟', a: ['٦٠ – ١٠٠', '١٠ – ٢٠', '١٥٠ – ٢٠٠', '٢٠٠ – ٣٠٠'], c: 0 } }
 ];
 const CHAT = ['هو مدرج كام النهاردة؟ أنا [تايه|تايهة] من أول اليوم.', 'سمعت إن الميدتيرم اتأجل؟ يا رب يكون صح.', 'الكافيتريا عاملة طعمية سخنة، {الحق|الحقي} قبل ما تخلص.', 'الدكتور بياخد الغياب أول المحاضرة.. {إوعى تتأخر|إوعي تتأخري}.',
-  '{هتلعب|هتلعبي} كورة بعد السكشن؟ الملعب ورا جنب البرجولة.', 'عم أبو جبل مش بيعدّى حد من غير كارنيه، حتى لو حافظ شكلك.', 'معاك شاحن؟ الموبايل ٣٪ ومش [عارف|عارفة] أفتح الكارنيه.', 'أنا من ملوى وباجي كل يوم.. المواصلات دي حكاية لوحدها.',
+  '{هتلعب كورة|هتلعبي فولي} بعد السكشن؟ الملعب ورا جنب البرجولة.', '[عم أبو جبل مش بيعدّى|أم محمد مش بتعدّي] حد من غير كارنيه، حتى لو [حافظ|حافظة] شكلك.', '{معاك|معاكي} شاحن؟ الموبايل ٣٪ ومش [عارف|عارفة] أفتح الكارنيه.', 'أنا من ملوى وباجي كل يوم.. المواصلات دي حكاية لوحدها.',
   'الشيت اللي فات {حلّيته؟ ابعتهولي|حلّيتيه؟ ابعتيهولي} على الجروب.', 'الجو النهاردة حلو، مش زي حر الأسبوع اللي فات.', 'بيقولوا في رحلة الترم ده.. {هتطلع|هتطلعي}؟', 'السكشن العملي أحلى من المحاضرة بصراحة.', 'شؤون الطلبة زحمة النهاردة.. {روح|روحي} بدري.', 'لسه [جاي|جاية] من سمالوط.. الطريق كان فاضي النهاردة.',
   '{شفت|شفتي} اللوحة اللي في الساحة؟ اللعبة دي عاملها خالد عبدالله 😄', 'عندنا بريزنتيشن الأسبوع الجاي ولسه مبدأناش.', 'الواي فاي في المكتبة أسرع من أي حتة.', '{إنت|إنتي} من أنهي سكشن؟ أنا سكشن ٣.',
   'الملزمة اتصورت؟ [عايز|عايزة] نسخة.', 'الدكتور النهاردة شرح حلو أوي بصراحة.', 'هنتجمع بليل على الجروب نذاكر سوا؟', 'نفسي في كوباية شاي من عم حسن دلوقتي.', 'الامتحانات قربت.. ربنا يستر.', 'ركبت الميكروباص من الموقف ولسه [واصل|واصلة].'];
-const CLASS_CHAT = ['ششش.. الدكتور هيبص علينا 🤫', 'معاك قلم زيادة؟', 'هو قال الكلام ده هيجي في الامتحان؟', '{صوّرلي السلايد دي لو سمحت|صوّريلي السلايد دي لو سمحتي}.', 'أنا مش [فاهم|فاهمة] حاجة خالص 😅', 'الجهاز ده مهنّج من الصبح.', 'الباسورد بتاع الجهاز إيه؟'];
+const CLASS_CHAT = ['ششش.. الدكتور هيبص علينا 🤫', '{معاك|معاكي} قلم زيادة؟', 'هو قال الكلام ده هيجي في الامتحان؟', '{صوّرلي السلايد دي لو سمحت|صوّريلي السلايد دي لو سمحتي}.', 'أنا مش [فاهم|فاهمة] حاجة خالص 😅', 'الجهاز ده مهنّج من الصبح.', 'الباسورد بتاع الجهاز إيه؟'];
 
 const G = {
   state: 'menu', t: 0, time: 8 * 60 + 40, clockRun: true, money: 100, energy: 55, friends: 0, quizOk: 0, quizN: 0, attend: 0, late: false, goals: 0, matchRes: null, quest: 0, busy: false,
   p: { x: 0, z: 0, y: 0, fy: 0, vy: 0, yaw: 0, pitch: 0, by: 0, vx: 0, vz: 0, bob: 0, seat: null, back: null, step: 0 }, me: null, sex: null, view: 3, sens: 1, vol: 0.8, weather: 0,
-  keys: {}, mdx: 0, mdy: 0, locked: false, drag: false, npcs: [], dlg: null, phone: 0, name: 'طالب جديد', dept: DEPTS[0], sid: '', flags: {}, mute: false, gateA: 0, gateOpen: false, fov: 58, met: new Set()
+  keys: {}, mdx: 0, mdy: 0, locked: false, drag: false, npcs: [], dlg: null, phone: 0, name: 'طالب جديد', dept: DEPTS[0], sid: '', flags: {}, mute: false, gateOpen: false, fov: 58, met: new Set()
 };
 window.G = G;
 
@@ -2662,6 +2805,7 @@ const AU = {
   step(indoor, run) { const k = run ? 1.5 : 1; this.noise(0.05, indoor ? 1500 : 700, 1.2, (indoor ? 0.09 : 0.07) * k); this.noise(0.09, indoor ? 260 : 180, 1, 0.10 * k); },
   bird() { const f = 2400 + Math.random() * 1500, n = 2 + (Math.random() * 4 | 0); for (let i = 0; i < n; i++) this.tone(f, f * (0.75 + Math.random() * 0.6), 0.08, 0.012, 'sine', i * 0.12); },
   vol() { if (this.master) this.master.gain.value = G.mute ? 0 : G.vol; },
+  pop(v) { this.tone(260, 120, 0.09, 0.42 * (v || 1)); this.noise(0.035, 1500, 1, 0.16 * (v || 1)); },
   kick() { this.tone(140, 45, 0.16, 0.6); this.noise(0.05, 1800, 1, 0.2); },
   whistle(n) { for (let i = 0; i < (n || 1); i++) { this.tone(2350, 2250, 0.38, 0.12, 'square', i * 0.5); this.tone(2420, 2300, 0.38, 0.08, 'sine', i * 0.5); } },
   ding() { this.tone(880, 0, 0.25, 0.18); this.tone(1320, 0, 0.4, 0.14, 'sine', 0.09); },
@@ -2678,12 +2822,12 @@ async function fade(on, ms) { const f = $('fade'); f.style.transitionDuration = 
 function showDlg() {
   const d = G.dlg, box = $('dialog'); document.body.classList.add('dlg'); $('dname').textContent = d.name; $('dtext').textContent = d.text; const o = $('dopts'); o.innerHTML = '';
   if (d.opts) d.opts.forEach((t, i) => { const b = document.createElement('div'); b.className = 'opt'; b.innerHTML = `<b>${i + 1}</b><span></span>`; b.lastChild.textContent = t; b.onclick = () => pickDlg(i); o.appendChild(b); });
-  $('dhint').textContent = G.touch ? (d.opts ? 'اختار إجابة' : 'اضغط على الرسالة عشان تكمّل') : d.opts ? 'اختار برقم الإجابة من الكيبورد' : 'دوس E أو Enter عشان تكمّل'; box.classList.add('on'); d.at = performance.now();
+  $('dhint').textContent = gx(G.touch ? (d.opts ? '{اختار|اختاري} إجابة' : '{اضغط|اضغطي} على الرسالة عشان {تكمّل|تكمّلي}') : d.opts ? '{اختار|اختاري} برقم الإجابة من الكيبورد' : '{دوس|دوسي} E أو Enter عشان {تكمّل|تكمّلي}'); box.classList.add('on'); d.at = performance.now();
 }
 function pickDlg(i) { const d = G.dlg; if (!d || G.paused) return; if (performance.now() - d.at < 180) return; if (d.opts) { if (i < 0 || i >= d.opts.length) return; } G.dlg = null; $('dialog').classList.remove('on'); document.body.classList.remove('dlg'); AU.ui(); d.res(i); }
 /* {m|f} follows the player, [m|f] follows the speaker */
-const FRK = { H: 'hammad', B: 'bilal', Z: 'hamza', R: 'rabie' }; // §H §B §Z §R in a text: the names of the four friends
-function gx(t, sp) { return String(t).replace(/§([HBZR])/g, (_, k) => STO[FRK[k]].n).replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, m, f) => G.sex === 'f' ? f : m).replace(/\[([^|\[\]]*)\|([^\[\]]*)\]/g, (_, m, f) => (sp || G.sex) === 'f' ? f : m); }
+const GUARD = { m: 'عم أبو جبل', f: 'أم محمد' }, FRK = { H: 'hammad', B: 'bilal', Z: 'hamza', R: 'rabie' }; // §H §B §Z §R in a text: the names of the four friends
+function gx(t, sp) { return String(t).replace(/§([HBZR])/g, (_, k) => STO[FRK[k]].n).replace(/§G/g, GUARD[G.sex] || GUARD.m).replace(/\{([^|{}]*)\|([^{}]*)\}/g, (_, m, f) => G.sex === 'f' ? f : m).replace(/\[([^|\[\]]*)\|([^\[\]]*)\]/g, (_, m, f) => (sp || G.sex) === 'f' ? f : m); }
 function say(name, text, sp) { text = gx(text, sp); return new Promise(res => { G.dlg = { name, text, opts: null, res }; showDlg(); }); }
 function choose(name, text, opts) { text = gx(text); opts = opts.map(o => gx(o)); return new Promise(res => { G.dlg = { name, text, opts, res }; showDlg(); }); }
 function setQuestUI() {
@@ -2695,20 +2839,35 @@ function nextQuest(n) { G.quest = n === undefined ? G.quest + 1 : n; setQuestUI(
 
 /* ---------- quests ---------- */
 const QUESTS = [
-  { text: () => '{ادخل|ادخلي} من البوابة — {ورّي|ورّي} الكارنيه لعم أبو جبل', pos: () => W.poi.guard },
+  { text: () => '{ادخل من البوابة|ادخلي من بوابة البنات} — {ورّي|ورّي} الكارنيه ل§G', pos: () => W.poi.guard },
   { text: () => `{احضر|احضري} محاضرة «${G.dept.course}» الساعة ٩:٠٠ في مدرج ${W.bld[G.dept.bld].name} — {اقعد|اقعدي} على أي مقعد فاضي`, pos: () => W.bld[G.dept.bld].hallDoor },
   { text: () => 'بريك! {روح افطر|روحي افطري} من الكافيتريا (البرجولة ورا المباني)', pos: () => W.poi.cafeFront },
   { text: () => '{صاحبك|صاحبتك} §H {واقف|واقفة} عند البرجولة — {روح سلّم عليه|روحي سلّمي عليها}', pos: () => [G.karim.x, 0, G.karim.z] },
   { text: () => '{هات|هاتي} إفادة القيد من شؤون الطلبة في المبنى الإداري', pos: () => W.poi.affairsFront },
   { text: () => `{احضر|احضري} السكشن العملي في ${G.dept.labName} (${W.bld[G.dept.bld].name}) — {اقعد|اقعدي} قدام أي جهاز`, pos: () => W.bld[G.dept.bld].labDoor },
-  { text: () => 'ماتش الكورة! {قابل|قابلي} §H عند مدخل الملعب', pos: () => W.poi.pitchEntry },
-  { text: () => 'اليوم خلص — {سلّم|سلّمي} على عم أبو جبل عند البوابة {وروّح|وروّحي}', pos: () => W.poi.guard }
+  { text: () => '{ماتش الكورة! قابل|ماتش الفولي! قابلي} §H عند مدخل الملعب', pos: () => W.poi.pitchEntry },
+  { text: () => 'اليوم خلص — {سلّم|سلّمي} على §G عند البوابة {وروّح|وروّحي}', pos: () => W.poi.guard }
 ];
 
 /* ---------- scripted scenes ---------- */
 async function showCarnet(ms) { if (G.me) G.me.phone = true; await wait(500); openPhone(1, true); await wait(ms || 2200); closePhone(); if (G.me) G.me.phone = false; }
+/* each gate has its own guard: Abu Gabal for the boys, Om Mohamed for the girls */
+const gateOf = () => G.sex === 'f' ? 1 : 0;
+async function talkOther(n) { const w = G.sex === 'f', nm = n.label; if (G.quest === 0) { await say(nm, w ? 'صباح الخير يا بنتي. دخول البنات من الباب التاني، عند أم محمد.. أهو على شمالك.' : 'صباح الخير يا ابني. دخول الولاد من الباب التاني، عند عم أبو جبل.. أهو على يمينك.'); return; } const l = w ? ['نوّرتي يا بنتي. لو احتجتي حاجة أم محمد موجودة.', 'خلّي بالك من نفسك يا بنتي.', 'أم محمد دي أحسن واحدة تسأليها على أي حاجة.'] : ['أهلاً يا ابني. عم أبو جبل واقف على باب الولاد.', 'ربنا ينجّحك يا حبيبي.', 'خلّي بالك من حاجتك يا ابني.']; await say(nm, l[(Math.random() * 3) | 0]); }
+async function talkOmM(nm) {
+  if (G.quest === 0) {
+    if (G.gateStop) { G.gateStop = false; await say(nm, 'استني يا حبيبتي.. على فين كده؟ 🤚'); }
+    await say(nm, 'صباح الفل يا قمر. وريني الكارنيه كده.');
+    for (;;) { const c = await choose(nm, 'الكارنيه على الموبايل يا بنتي.', ['أهو يا أم محمد (افتحي الكارنيه على الموبايل)', 'نسيت الموبايل في البيت والله', 'ما إنتي عارفاني يا أم محمد!']); if (c === 0) break; await say(nm, c === 1 ? 'يا بنتي هتدخلي إزاي كده؟ دوّري في شنطتك تاني.. هتلاقيه.' : 'عارفاكي وعلى راسي يا حبيبتي.. بس الكارنيه برضه. دي تعليمات الإدارة.'); }
+    await showCarnet(2400); await say(nm, `تمام يا ${G.name}.. ${G.dept.name}. ادخلي يا حبيبتي ربنا ينوّر طريقك. محاضرتك الساعة ٩ ما تتأخريش.`); openMyGate();
+  } else if (G.quest === 7) {
+    await say(nm, 'خلصتي يا حبيبتي؟ يومك كان طويل النهاردة.'); await say(G.name, 'الحمد لله يا أم محمد. أشوفك بكرة إن شاء الله.'); await say(nm, 'في رعاية الله يا بنتي.. وسلّميلي على ماما.'); nextQuest(8); await endDay();
+  } else { const l = ['خلّي بالك من نفسك يا حبيبتي.', 'فطرتي ولا لسه؟ أوعي تقعدي من غير أكل.', 'ربنا ينجّحك إنتي وصاحباتك.', 'أنا هنا من ٧ الصبح.. لو احتجتي أي حاجة تعاليلي.']; await say(nm, l[(Math.random() * l.length) | 0]); }
+}
+function openMyGate() { W.gateCols[gateOf()].off = true; G.flags.inside = true; G.gateOpen = true; nextQuest(1); toast(G.touch ? 'اتفتحت البوابة — زرار 📱 بيفتح موبايلك في أي وقت' : 'اتفتحت البوابة — {دوس|دوسي} F في أي وقت عشان {تفتح|تفتحي} الموبايل'); }
 async function talkGuard(n) {
-  const nm = 'عم أبو جبل — الأمن'; if (G.quest > 0 && await storyTalk('guard', nm)) return;
+  const nm = n.label; if (n !== G.guard) return talkOther(n); if (G.quest > 0 && await storyTalk('guard', nm)) return;
+  if (G.sex === 'f') return talkOmM(nm);
   if (G.quest === 0) {
     if (G.gateStop) { G.gateStop = false; await say(nm, '{استنى عندك يا كابتن|استني عندك يا آنسة}! على فين كده؟ 🤚'); }
     await say(nm, 'صباح الفل يا {باشمهندس|باشمهندسة}.. الكارنيه لو سمحت.');
@@ -2719,7 +2878,7 @@ async function talkGuard(n) {
     }
     await showCarnet(2400);
     await say(nm, `تمام يا ${G.name}.. ${G.dept.name}. {اتفضل نوّرت|اتفضلي نوّرتي} الكلية. محاضرتك الساعة ٩ {ما تتأخرش|ما تتأخريش}.`);
-    W.gateCols[0].off = true; G.flags.inside = true; G.gateOpen = true; nextQuest(1); toast(G.touch ? 'اتفتحت البوابة — زرار 📱 بيفتح موبايلك في أي وقت' : 'اتفتحت البوابة — {دوس|دوسي} F في أي وقت عشان {تفتح|تفتحي} الموبايل');
+    openMyGate();
   } else if (G.quest === 7) {
     await say(nm, '{خلصت يا بطل|خلصتي يا بطلة}؟ يوم طويل النهاردة.');
     await say(G.name, 'الحمد لله يا عم أبو جبل. أشوفك بكرة إن شاء الله.');
@@ -2776,13 +2935,13 @@ async function talkKarim() {
     await say(nm, `${G.name}! فينك {يا عم |}من الصبح؟ المحاضرة كانت عاملة إزاي؟`);
     const c = await choose(G.name, '...', ['تمام، الدكتور سأل وجاوبت', 'نمت نص المحاضرة بصراحة', '{إنت اللي فينك؟ مجتش|إنتي اللي فينك؟ مجيتيش} ليه؟']);
     await say(nm, c === 0 ? '{جامد يا عم الدحّيح|جامدة يا دحّيحة}!' : c === 1 ? 'هههه طبيعي.. المهم الحضور اتسجّل.' : 'راحت عليّا نومة.. هحضر السكشن بقى.');
-    await say(nm, 'بقولك.. بعد السكشن في {ماتش في الملعب، ناقصنا واحد. هتيجي؟ أنا هستناك|ماتش بنات في الملعب، ناقصنا واحدة. هتيجي؟ أنا هستناكي} هناك.');
+    await say(nm, 'بقولك.. بعد السكشن في {ماتش في الملعب، ناقصنا واحد. هتيجي؟ أنا هستناك|ماتش فولي بنات في الملعب، ناقصنا واحدة. هتيجي؟ أنا هستناكي} هناك.');
     await say(nm, 'بس الأول {عدّي على شؤون الطلبة هات|عدّي على شؤون الطلبة هاتي} إفادة القيد، مطلوبة منّا كلنا الأسبوع ده.');
     await hammadLost(nm); metF(nm);
     G.karim.st = 'toPitch'; G.karim.wp = [[15, -41.5], [21.6, -37.6], [30, -37.3], [W.poi.pitchEntry[0] - 2.2, W.poi.pitchEntry[2] + 0.6]]; nextQuest(4);
   } else if (G.quest === 6) {
     if (G.karim.st === 'toPitch') G.karim.st = 'pitch';
-    await say(nm, '{جيت أهو|جيتي أهو}! يلا بينا.. إحنا الفريق الأصفر وبنهاجم على الجون اللي ناحية اليمين.');
+    await say(nm, '{جيت أهو|جيتي أهو}! يلا بينا.. إحنا الفريق الأصفر{ وبنهاجم على الجون اللي ناحية اليمين|، والشبكة في النص. متخلّيش الكورة تقع في ناحيتنا}.');
     const c = await choose(nm, '{جاهز|جاهزة}؟ الماتش دقيقتين ونص.', ['يلا نلعب!', '{استنى|استني} شوية']);
     if (c === 0) await startMatch();
   } else if (FB.match) { /* playing */ }
@@ -2813,12 +2972,12 @@ async function talkStudent(n) {
 }
 async function talkDoctor(n) { await say(n.label, G.quest === 1 && n.bld === G.dept.bld ? '{اتفضل اقعد|اتفضلي اقعدي} في أي مكان فاضي عشان نبدأ.' : 'أهلاً يا {ابني.. لو عندك سؤال تعالى|بنتي.. لو عندك سؤال تعالي} في الساعات المكتبية.'); }
 async function talkClerk(n) { const l = ['الشباك اللي جنبي يا {حبيبي|حبيبتي}، مدام سهير هي اللي بتطلع الإفادات.', '{استنى دورك لو سمحت|استني دورك لو سمحتي}.', 'الطابع من عند الخزنة.. لأ بهزر، معايا هنا 😄']; await say(n.label, l[(Math.random() * l.length) | 0]); }
-async function talkGuard2() { const l = ['خلّي الكارنيه معاك دايماً يا {كابتن|آنسة}.', 'ممنوع الوقوف في الطرقة وقت المحاضرات.', 'كله تمام؟ لو {محتاج حاجة قول|محتاجة حاجة قولي}.']; await say('الأمن', l[(Math.random() * 3) | 0]); }
+async function talkGuard2() { const l = ['خلّي الكارنيه {معاك|معاكي} دايماً يا {كابتن|آنسة}.', 'ممنوع الوقوف في الطرقة وقت المحاضرات.', 'كله تمام؟ لو {محتاج حاجة قول|محتاجة حاجة قولي}.']; await say('الأمن', l[(Math.random() * 3) | 0]); }
 async function endDay() {
   G.state = 'end'; exitLock(); if (G.me) G.me.cheer = true;
   G.endAt = G.t; const pts = G.attend * 22 + G.quizOk * 6 + Math.min(G.friends, 5) * 3 + (G.late ? 0 : 6) + (G.matchRes === 'w' ? 12 : G.matchRes === 'd' ? 7 : G.matchRes === 'l' ? 4 : 0) + Math.min(G.goals, 2) * 2 + clamp(storyPts(), -4, 12);
   const grade = pts >= 85 ? 'امتياز' : pts >= 70 ? 'جيد جداً' : pts >= 55 ? 'جيد' : 'مقبول';
-  $('endstats').innerHTML = `<div><span>الحضور</span><b>${G.attend} / 2</b></div><div><span>إجابات صح</span><b>${G.quizOk} / ${G.quizN}</b></div><div><span>الالتزام بالميعاد</span><b>${G.late ? 'متأخر' : 'في الميعاد'}</b></div><div><span>أصحاب جداد</span><b>${G.friends}</b></div><div><span>الماتش</span><b>${G.matchRes ? G.matchScore : 'ملعبتش'}</b></div><div><span>أهدافك</span><b>${G.goals}</b></div><div><span>الفلوس الباقية</span><b>${G.money} ج</b></div><div><span>الحكايات</span><b>${Object.values(STO).filter(s => s.st === DONE).length} / 4</b></div>` + Object.values(STO).filter(s => s.st === DONE).map(s => `<p class="stend">${s.ico} ${gx(s.end)}</p>`).join('') + (STO.hamza.st === 3 ? '<p class="stend">👛 محفظة عم صابر لسه معاك..</p>' : '');
+  $('endstats').innerHTML = `<div><span>الحضور</span><b>${G.attend} / 2</b></div><div><span>إجابات صح</span><b>${G.quizOk} / ${G.quizN}</b></div><div><span>الالتزام بالميعاد</span><b>${G.late ? 'متأخر' : 'في الميعاد'}</b></div><div><span>أصحاب جداد</span><b>${G.friends}</b></div><div><span>الماتش</span><b>${G.matchRes ? G.matchScore : 'ملعبتش'}</b></div><div><span>${gx('{أهدافك|نقطك في الماتش}')}</span><b>${G.goals}</b></div><div><span>الفلوس الباقية</span><b>${G.money} ج</b></div><div><span>الحكايات</span><b>${Object.values(STO).filter(s => s.st === DONE).length} / 4</b></div>` + Object.values(STO).filter(s => s.st === DONE).map(s => `<p class="stend">${s.ico} ${gx(s.end)}</p>`).join('') + (STO.hamza.st === 3 ? gx('<p class="stend">👛 محفظة عم صابر لسه {معاك|معاكي}..</p>') : '');
   $('endgrade').textContent = grade; $('end').classList.add('on');
 }
 
@@ -2849,9 +3008,10 @@ function updScore() { const m = FB.match; if (!m) return; $('sc').textContent = 
 async function startMatch() {
   G.busy = true; await fade(1, 500);
   const p = G.p; p.x = PITCH.x - 4; p.z = PITCH.z + 2.5; p.yaw = p.camYaw = Math.PI / 2; p.by = Math.PI / 2; p.pitch = -0.12; p.vx = p.vz = 0;
-  for (const f of FB.pl) { f.x = PITCH.x + f.home[0]; f.z = PITCH.z + f.home[1]; f.fvx = f.fvz = 0; }
+  const V = vbOn(); if (V) { p.x = PITCH.x - 5; p.z = PITCH.z; } for (const f of FB.pl) { f.x = PITCH.x + f.home[0]; f.z = PITCH.z + f.home[1]; f.fvx = f.fvz = 0; }
   const k = G.karim; k.st = 'match'; k.team = 0; k.role = 'f'; k.home = [-7, -2.5]; k.x = PITCH.x - 7; k.z = PITCH.z - 2.5; k.fvx = k.fvz = 0; kit(k, 0); if (FB.pl.indexOf(k) < 0) FB.pl.push(k); if (G.rabie) { const q = FR.rabie; Object.assign(q, { kind: 'fb', team: 0, role: 'f', home: [-10, 2.5], x: PITCH.x - 10, z: PITCH.z + 2.5, fvx: 0, fvz: 0 }); kit(q, 0); if (FB.pl.indexOf(q) < 0) FB.pl.push(q); toast('§R معاكم في الفريق 💪', 'good'); }
-  fbReset(); FB.pause = 3.2; FB.match = { t: 150, score: [0, 0] }; G.clockRun = false; $('score').classList.add('on'); updScore();
+  FB.match = { t: 150, score: [0, 0] }; if (V) vbStart(true); else { fbReset(); FB.pause = 3.2; } G.clockRun = false; $('score').classList.add('on'); updScore();
+  if (V) { VB.t = -2; await fade(0, 500); G.busy = false; toast(G.touch ? 'اجري على الدايرة الصفرا اللي في الأرض · زرار 🏐 = ضرب الكورة' : 'اجري على الدايرة الصفرا اللي في الأرض · كليك شمال = ضرب الكورة'); await wait(1500); toast('الكورة بتروح ناحية ما {تبص|تبصي}'); await wait(1300); AU.whistle(1); toast('يلا! 🏐', 'good'); return; }
   await fade(0, 500); G.busy = false; toast((G.touch ? 'زرار ⚽ = شوط · {اجري|اجري} على الكورة عشان {تراوغ|تراوغي}' : 'كليك شمال = شوط · {اجري|اجري} على الكورة عشان {تراوغ|تراوغي}')); await wait(900); toast('٣'); await wait(700); toast('٢'); await wait(700); toast('١'); await wait(700); AU.whistle(1); toast('يلا! ⚽', 'good');
 }
 async function endMatch() {
@@ -2864,6 +3024,7 @@ async function endMatch() {
   if (G.quest === 6) { await say(STO.hammad.n, 'أنا هروّح بقى.. أشوفك بكرة في المحاضرة.'); nextQuest(7); }
 }
 function fbUpdate(dt) {
+  if (vbOn()) { vbUpdate(dt); return; }
   const b = FB.ball, P = PITCH, BR = FB.BR, GY = 0.075 + BR;
   if (FB.pause > 0) { FB.pause -= dt; if (FB.pause <= 0) fbReset(); }
   const m = FB.match; if (m && FB.pause <= 0) { m.t -= dt; if ((m.t | 0) !== m.lt) { m.lt = m.t | 0; updScore(); } if (m.t <= 0) { endMatch(); } }
@@ -2914,6 +3075,7 @@ function fbUpdate(dt) {
   }
 }
 function humanShoot() {
+  if (vbOn()) return vbPress();
   const b = FB.ball, p = G.p, dx = b.x - p.x, dz = b.z - p.z, d = Math.hypot(dx, dz); if (d > 1.9 || b.y > 1.4 || p.seat) return false;
   const fx = Math.sin(p.yaw), fz = -Math.cos(p.yaw); if (d > 0.7 && (dx * fx + dz * fz) / d < -0.1) return false;
   const run = G.keys.ShiftLeft || G.keys.ShiftRight || TOUCH.run, sp = run ? 16.5 : 13; kickBall(fx * sp, 2.0 + Math.max(-0.1, p.pitch + (G.view === 3 ? 0.22 : 0)) * 9, fz * sp, 'human'); G.kickT = 0.45; if (G.me) { G.me.kick = 1; p.by = Math.PI - p.yaw; } return true;
@@ -2931,7 +3093,7 @@ function isIndoor(x, z) {
   if (inMus(x, z)) return true; const ax = x - 2, az = z - 28; return Math.abs(ax) < 14.8 && az > -8.8 && az < 9 + 4 * (ax / 15) * (ax / 15) - 0.15;
 }
 function spawnNPCs() {
-  G.npcs.length = 0; FB.pl.length = 0; FB.match = null; for (const s of allSeats()) s.taken = false;
+  G.npcs.length = 0; FB.pl.length = 0; FB.match = null; { const i = gateOf(); W.poi.guard = W.poi.guards[i]; W.poi.spawn = W.poi.spawns[i]; W.vnet.off = !vbOn(); } for (const s of allSeats()) s.taken = false;
   const r = mulberry(2026), N = G.npcs, add = o => { const c = makeChar(Object.assign({ rnd: r }, o)); if (o.y === undefined) c.y = floorY(c.x, c.z); N.push(c); return c; };
   const dn = () => DEPTS[(r() * 4) | 0].name, sx = () => r() < 0.5 ? 'f' : 'm';
   const stu = o => add(Object.assign({ sex: sx(), talk: talkStudent, deptName: dn() }, o));
@@ -2942,7 +3104,8 @@ function spawnNPCs() {
     if (!indoor && isIndoor(gx, gz)) return; const a0 = r() * 6.28, rad = n > 3 ? 0.95 : 0.74;
     for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283 + (r() - 0.5) * 0.25, rr = rad * (0.92 + r() * 0.2), x = gx + Math.sin(a) * rr, z = gz + Math.cos(a) * rr; if (!freeAt(x, z)) continue; const c = stu({ x, z, yaw: a + Math.PI + (r() - 0.5) * 0.3, kind: 'group', indoor: !!indoor }); c.gest = i === 0 ? 1 : 0; c.phone = !c.gest && r() < 0.2; c.gT = r() * 5; }
   };
-  G.guard = add({ x: W.poi.guard[0], z: W.poi.guard[2], yaw: 0.25, sex: 'm', body: 'm005', head: 'm025', glasses: true, ta: 0, ba: 0, tone: SKINT[3], h: 1.075, wide: 1.09, pack: null, kind: 'guard', name: 'عم أبو جبل', label: 'عم أبو جبل — الأمن', talk: talkGuard, tagAlways: true });
+  const g0 = W.poi.guards[0], g1 = W.poi.guards[1]; const abu = add({ x: g0[0], z: g0[2], yaw: 0.25, sex: 'm', body: 'm005', head: 'm025', glasses: true, ta: 0, ba: 0, tone: SKINT[3], h: 1.075, wide: 1.09, pack: null, kind: 'guard', name: 'عم أبو جبل', label: 'عم أبو جبل — الأمن', talk: talkGuard, tagAlways: true });
+  const omm = add({ x: g1[0], z: g1[2], yaw: -0.25, sex: 'f', body: 'f008', head: 'f009', cover: true, fringe: false, glasses: true, tone: SKINT[3], h: 0.985, wide: 1.08, pack: null, kind: 'guard', name: 'أم محمد', label: 'أم محمد — الأمن', talk: talkGuard, tagAlways: true, fit: cleanW('f', { top: { i: 2, c: 0xe8ebee }, out: { i: 3, c: 0x223050, c2: 0x15171c }, pants: { i: 6, c: 0x1a1d28 }, shoes: { i: 9 }, hij: { i: 0, c: 0x1b2136 }, acc: { glass: {} } }) }); G.guard = G.sex === 'f' ? omm : abu;
   const sec = i => ({ sex: 'm', body: 'm171', head: ['m171', 'm001', 'm027'][i], ta: 0, ba: 0, tone: SKINT[[3, 4, 2][i]], pack: null, name: 'الأمن', label: 'الأمن', talk: talkGuard2, spd: 0.95 });
   add(Object.assign({ x: 7, z: 50, kind: 'patrol', route: ['B', 'C', 'B', 'D'], ri: 0, po: [1.2, -1.5] }, sec(0))); add(Object.assign({ x: 15, z: -41.5, kind: 'patrol', route: ['J', 'K2', 'K', 'L', 'K', 'K2'], ri: 0, po: [0, 0.8] }, sec(1))); const g2 = W.poi.gateIn; add(Object.assign({ x: g2[0] - 3.2, z: g2[2] + 1.0, yaw: Math.PI, kind: 'guard2' }, sec(2)));
   add({ x: W.poi.affairs[0], z: W.poi.affairs[2], yaw: 0, sex: 'f', body: 'f020', head: 'f009', cover: true, hijab: HIJ[0], fringe: false, ta: 0, ba: 0, pack: null, indoor: true, kind: 'staff', name: 'مدام سهير', label: 'مدام سهير — شؤون الطلبة', talk: talkAffairs, glasses: true, tagAlways: true });
@@ -2963,19 +3126,19 @@ function spawnNPCs() {
   for (let i = 0; i < 4; i++) stu({ x: 2 - 4.5 + (r() - 0.5) * 0.15, z: 28 - 3.5 + i * 0.78, yaw: Math.PI, kind: 'queue', indoor: true, phone: i > 1 && r() < 0.5 }); for (let i = 0; i < 3; i++) stu({ x: 2 + 6 + (r() - 0.5) * 0.15, z: 28 - 3.5 + i * 0.78, yaw: Math.PI, kind: 'queue', indoor: true }); for (let i = 0; i < 3; i++) stu({ x: 15 - 1.8 - i * 0.12, z: -50 - 4.9 + i * 0.8, yaw: Math.PI, kind: 'queue' });
   for (const x of [31, 33.2, 35.6, 38.4, 49.8, 52.4, 54.6, 57.4]) { const c = stu({ x: x + (r() - 0.5) * 0.4, z: -38.85, yaw: Math.PI, kind: 'fan' }); c.gT = r() * 3; }
   { const c = Math.cos(BROT), s2 = Math.sin(BROT), cw = (lx, lz) => [-38 + c * lx + s2 * lz, -46 - s2 * lx + c * lz]; for (const [lx, lz] of [[-1.6, 7.6], [1.4, 6.8], [0.2, 5.4], [-2.5, -2], [2.2, -1.2]]) { const q = cw(lx, lz), h = cw(0, 10.4); stu({ x: q[0], z: q[1], yaw: Math.atan2(h[0] - q[0], h[1] - q[1]), kind: 'group', sex: 'm', pack: null }); } }
-  const spots = [[-3, 47, 3], [15, 56, 3], [22.4, -1, 3], [18.3, -26.5, 2], [-21.8, 6, 3], [4.2, -45, 2], [-25, 49, 3], [34.5, -30, 3], [28, 36, 2], [-40, -30, 3], [45, 40, 2], [-12, 58, 2], [0, 52, 3], [-6, 62, 2], [18, 62.5, 3], [31, 47, 3], [-31, 45, 2], [-43, 46, 3], [44, 55, 2], [58, 22, 3], [55, -6, 2], [-50, 2, 3], [-46, -28, 2], [-20, -40, 3], [22, -52, 2], [-12, -50, 3], [33, -24, 2], [-8, 15, 3], [-22, 25, 2], [24, 16, 2], [42, 53.8, 3], [-44, 57, 2], [47, 60, 2], [-30, -55, 3], [61.5, -20, 2]];
-  for (const [gx, gz, n] of spots) group(gx, gz, n + (r() < 0.3 ? 1 : 0)); for (const [gx, gz, n] of [[-5, 69.4, 3], [13.5, 69.4, 2], [-13.5, 70.4, 2], [18, 70.4, 3], [-20, 70.5, 2]]) group(gx, gz, n);
+  const spots = [[-3, 47, 3], [15, 56, 3], [22.4, -1, 3], [18.3, -26.5, 2], [-21.8, 6, 3], [4.2, -45, 2], [-25, 49, 3], [34.5, -30, 3], [28, 36, 2], [-40, -30, 3], [45, 40, 2], [-12, 58, 2], [0, 52, 3], [-9.5, 60.5, 2], [18, 62.5, 3], [31, 47, 3], [-31, 45, 2], [-43, 46, 3], [44, 55, 2], [58, 22, 3], [55, -6, 2], [-50, 2, 3], [-46, -28, 2], [-20, -40, 3], [22, -52, 2], [-12, -50, 3], [33, -24, 2], [-8, 15, 3], [-22, 25, 2], [24, 16, 2], [42, 53.8, 3], [-44, 57, 2], [47, 60, 2], [-30, -55, 3], [61.5, -20, 2]];
+  for (const [gx, gz, n] of spots) group(gx, gz, n + (r() < 0.3 ? 1 : 0)); for (const [gx, gz, n] of [[-9.4, 70.6, 3], [13.5, 69.4, 2], [-13.5, 70.4, 2], [18, 70.4, 3], [-20, 70.5, 2]]) group(gx, gz, n);
   const keys = Object.keys(W.nodes).filter(k => !/^L$|aIn|D$|X$/.test(k) || k === 'D');
   for (let i = 0; i < 84; i++) { const k = keys[(r() * keys.length) | 0], p = W.nodes[k], c = stu({ x: p[0], z: p[1], kind: 'walk', at: k, prev: null, tgt: null, spd: 0.95 + r() * 0.55, off: [(r() - 0.5) * 0.8, (r() - 0.5) * 0.8], pause: r() * 3 }); c.x += c.off[0]; c.z += c.off[1]; c.px = c.x; c.pz = c.z; c.phone = r() < 0.15; }
   spawnFriends(add);
   const girls = G.sex === 'f', mk = (team, role, hx, hz) => { const cv = girls && r() < 0.75, who = girls ? { sex: 'f', body: 'f008', cover: cv, fringe: false, head: pick(r, cv ? FJ : FHD), fit: kitF(role === 'gk' ? 2 + team : team) } : { sex: 'm', body: 'm301', head: pick(r, ['m301', 'm001', 'm003', 'm013', 'm027', 'm014', 'm006']) }, c = add({ ...who, x: PITCH.x + hx, z: PITCH.z + hz, kind: 'fb', team, role, home: [hx, hz], pack: null, ta: 0.95, ba: 0.6, top: role === 'gk' ? KITS[2 + team] : KITS[team], bot: hexCol(team ? 0x14182c : 0x1c1c20), fvx: 0, fvz: 0 }); FB.pl.push(c); };
-  mk(0, 'gk', -18.4, 0); mk(0, 'f', -8, 3.2); mk(0, 'f', -3.5, -3.4); mk(1, 'gk', 18.4, 0); mk(1, 'f', 8, -3.2); mk(1, 'f', 4.5, 3.4); mk(1, 'f', 11.5, 0.5);
+  if (girls) { mk(0, 'f', -2.8, -2.3); mk(0, 'f', -2.8, 2.3); mk(0, 'f', -6.8, 0); for (const h of VB.H1) mk(1, 'f', h[0], h[1]); vbStart(false); } else { mk(0, 'gk', -18.4, 0); mk(0, 'f', -8, 3.2); mk(0, 'f', -3.5, -3.4); mk(1, 'gk', 18.4, 0); mk(1, 'f', 8, -3.2); mk(1, 'f', 4.5, 3.4); mk(1, 'f', 11.5, 0.5); fbReset(); }
   for (const c of N) { if (c.kind === 'group' || c.kind === 'sit') c.indoor = c.indoor || isIndoor(c.x, c.z); c.px = c.x; c.pz = c.z; if (c.phone && c.pose === 'sit') c.phone = false; }
 }
 async function talkAsst(n) { await say(n.label, G.quest === 5 && n.bld === G.dept.bld ? '{اتفضل اقعد|اتفضلي اقعدي} قدام أي جهاز فاضي عشان نبدأ التطبيق.' : 'السكشن بيبدأ ١١:٣٠.. لو في حاجة مش {فاهمها في الشيت قولّي|فاهماها في الشيت قوليلي}.'); }
 async function talkSaber(n) { if (await storyTalk('saber', 'عم صابر')) return; const l = ['صباح الخير يا {ابني|بنتي}.. أنا مستني بنتي، عندها امتحان النهاردة.', 'ربنا ينجحكم جميعاً يا ولاد.', 'الكلية دي كبيرة ما شاء الله.. كل سنة بتكبر.']; await say('عم صابر', l[(Math.random() * l.length) | 0]); }
 function pickNext(n) {
-  const adj = W.adj[n.at]; let opts = adj.filter(k => k !== n.prev); if (!opts.length) opts = adj; const k = opts[(Math.random() * opts.length) | 0]; n.prev = n.at; n.at = k; const p = W.nodes[k], door = /D$|X$/.test(k) && k.length > 1, q = door ? 0.35 : 1; n.tgt = [p[0] + n.off[0] * q, p[1] + n.off[1] * q]; if (!door && (adj.length === 1 || Math.random() < 0.07)) n.pause = 2 + Math.random() * 5;
+  const no = GATES[n.sx === 'f' ? 0 : 1], adj = W.adj[n.at].filter(k => !(n.at === no.o && k === no.i || n.at === no.i && k === no.o)); /* girls and boys each use their own gate */ let opts = adj.filter(k => k !== n.prev); if (!opts.length) opts = adj; const k = opts[(Math.random() * opts.length) | 0]; n.prev = n.at; n.at = k; const p = W.nodes[k], door = /D$|X$/.test(k) && k.length > 1, q = door ? 0.35 : 1; n.tgt = [p[0] + n.off[0] * q, p[1] + n.off[1] * q]; if (!door && (adj.length === 1 || Math.random() < 0.07)) n.pause = 2 + Math.random() * 5;
 }
 const angd = (a, b) => { let d = a - b; while (d > Math.PI) d -= 6.283185; while (d < -Math.PI) d += 6.283185; return d; };
 /* people near a point, from a coarse grid that is refreshed every frame */
@@ -2983,14 +3146,20 @@ const PG = { m: new Map(), k: (x, z) => Math.floor(x / 2) * 8192 + Math.floor(z 
 function crowdGrid() { const m = PG.m; m.clear(); for (const n of G.npcs) { if (n.dist > 75 && n.kind !== 'walk') continue; const k = PG.k(n.x, n.z), a = m.get(k); if (a) a.push(n); else m.set(k, [n]); } }
 function crowdNear(x, z, fn) { const gx = Math.floor(x / 2), gz = Math.floor(z / 2); for (let i = -1; i < 2; i++) for (let j = -1; j < 2; j++) { const a = PG.m.get((gx + i) * 8192 + gz + j); if (a) for (const o of a) fn(o); } }
 /* the pedestrian gate: it swings in for whoever is crossing and closes again; nobody walks through the closed leaf */
-const GZ = { x0: 5.0, x1: 8.9, line: 67.6, out: 69.0, in: 63.4 };
+const GZ = { line: 67.6, out: 69.0, in: 63.4 }, GATES = [{ x: 7, s: 1, a: 0, o: 'gOut', i: 'gIn' }, { x: -3, s: -1, a: 0, o: 'gOutW', i: 'gInW' }]; // boys, girls
+function gateReset() { for (const g of GATES) { g.a = 0; g.want = false; g.call = g.busy = -9; } G.gateOpen = false; for (const c of W.gateCols) c.off = false; }
 function gateHold(n) {
-  if (G.gateA < -1.25 && G.gateWant) return false; if (Math.abs(n.x - 7) > 3.2) return false; const goOut = n.at === 'gOut' && n.prev === 'gIn', goIn = n.at === 'gIn' && n.prev === 'gOut'; if (!goOut && !goIn) return false;
-  if (goIn && n.z > GZ.line && n.z < GZ.out + 0.5) { G.gateCall = G.t; return n.z < GZ.out + 0.35; } if (goOut && n.z < GZ.line && n.z > GZ.in - 0.6) { G.gateCall = G.t; return true; } return false;
+  for (const g of GATES) {
+    if (Math.abs(n.x - g.x) > 3.2) continue; const goOut = n.at === g.o && n.prev === g.i, goIn = n.at === g.i && n.prev === g.o; if (!goOut && !goIn) continue; if (Math.abs(g.a) > 1.25 && g.want) return false;
+    if (goIn && n.z > GZ.line && n.z < GZ.out + 0.5) { g.call = G.t; return n.z < GZ.out + 0.35; } if (goOut && n.z < GZ.line && n.z > GZ.in - 0.6) { g.call = G.t; return true; }
+  }
+  return false;
 }
 function gateUpdate(dt) {
-  if (G.gateOpen) { G.gateWant = true; } else { let busy = G.t - (G.gateCall === undefined ? -9 : G.gateCall) < 1.2; if (!busy && G.gateA < -0.1) crowdNear(7, 66, n => { if (n.kind === 'walk' && n.x > GZ.x0 && n.x < GZ.x1 + 0.4 && n.z > GZ.in - 0.2 && n.z < GZ.line + 0.7) busy = true; }); if (busy) G.gateBusy = G.t; G.gateWant = busy || G.t - (G.gateBusy === undefined ? -9 : G.gateBusy) < 1.4; }
-  const t = G.gateWant ? -96 * DEG : 0, v = (G.gateWant ? 1.7 : 1.15) * dt, d = t - G.gateA; G.gateA += clamp(d * Math.min(1, dt * 3.2), -v, v); if (Math.abs(d) < 0.004) G.gateA = t; W.gatePass = G.gateA < -1.2; W.gateLeaf.off = !W.gatePass;
+  GATES.forEach((g, i) => {
+    if (G.gateOpen && i === gateOf()) g.want = true; else { let busy = G.t - g.call < 1.2; if (!busy && Math.abs(g.a) > 0.1) crowdNear(g.x, 66, n => { const u = (n.x - g.x) * g.s; if (n.kind === 'walk' && u > -2 && u < 2.3 && n.z > GZ.in - 0.2 && n.z < GZ.line + 0.7) busy = true; }); if (busy) g.busy = G.t; g.want = busy || G.t - g.busy < 1.4; }
+    const t = g.want ? -96 * DEG * g.s : 0, v = (g.want ? 1.7 : 1.15) * dt, d = t - g.a; g.a += clamp(d * Math.min(1, dt * 3.2), -v, v); if (Math.abs(d) < 0.004) g.a = t; const pass = Math.abs(g.a) > 1.2; W.gatePass[i] = pass; W.gateLeaf[i].off = !pass;
+  });
 }
 function walkTo(n, tx, tz, spd, dt) {
   const dx = tx - n.x, dz = tz - n.z, d = Math.hypot(dx, dz); if (d < 0.35) return true; if (n.kind === 'walk' && gateHold(n)) { n.yaw += angd(Math.atan2(dx, dz), n.yaw) * Math.min(1, dt * 3); return false; }
@@ -3081,7 +3250,7 @@ function playerUpdate(dt) {
   if (!p.seat && !p.stand && !p.pray) {
     let nx = p.x + p.vx * dt, nz = p.z + p.vz * dt; for (const n of G.npcs) { if (n.dist > 4 || !n.vis || n.pose === 'sit') continue; const dx = nx - n.x, dz = nz - n.z, d = Math.hypot(dx, dz); if (d < 0.56 && d > 1e-4) { nx = n.x + dx / d * 0.56; nz = n.z + dz / d * 0.56; } }
     const lx = clamp(nx, -74, 78), lz = clamp(nz, -60, 88.5); if ((lx !== nx || lz !== nz) && G.t - (G.edgeT || -99) > 6) { G.edgeT = G.t; toast('{ارجع|ارجعي} للكلية.. اليوم لسه مخلصش!'); } nx = lx; nz = lz; const ox = p.x, oz = p.z, q = collide(nx, nz, 0.3); p.x = q[0]; p.z = q[1]; p.asp = Math.hypot(p.x - ox, p.z - oz) / Math.max(dt, 1e-4); const fy = floorY(p.x, p.z); p.fy += (fy - p.fy) * Math.min(1, dt * 16);
-    if (G.quest === 0 && !G.busy && !G.dlg && G.state === 'play' && p.x > 4.6 && p.x < 9.4 && p.z > 66.5 && p.z < 69.4) { G.gateStop = true; p.vx = p.vz = 0; talkTo(G.guard); }
+    if (G.quest === 0 && !G.busy && !G.dlg && G.state === 'play' && p.z > 66.5 && p.z < 69.4) { const i = gateOf(), at = k => Math.abs(p.x - GATES[k].x) < 2.4; if (at(i)) { G.gateStop = true; p.vx = p.vz = 0; talkTo(G.guard); } else if (at(1 - i) && G.t - (G.wrongT || -99) > 9) { G.wrongT = G.t; p.vx = p.vz = 0; talkTo(G.npcs.find(n => n.kind === 'guard' && n !== G.guard)); } }
     if (can && (k.Space || G.tJump > 0) && p.y <= 0.001 && !(p.land > 0)) { p.vy = 3.7; G.tJump = 0; } if (G.tJump > 0) G.tJump -= dt; const air = p.y > 0; p.vy -= 10.5 * dt; p.y += p.vy * dt; if (p.y < 0) { if (air) { p.land = 0.22; AU.step(isIndoorP(), true); } p.y = 0; p.vy = 0; } if (p.land > 0) p.land -= dt;
     const sp = Math.min(Math.hypot(p.vx, p.vz), p.asp || 0); if (sp > 0.5 && p.y === 0) { p.step += sp * dt; if (p.step > (sp > 2.4 ? 1.25 : 0.72)) { p.step = 0; AU.step(isIndoorP(), sp > 2.4); } } if (run && sp > 3) G.energy = Math.max(0, G.energy - dt * 0.45);
     me.vel += (sp - me.vel) * Math.min(1, dt * 12); me.crouch = p.y > 0 ? 0.30 + Math.max(0, p.vy) * 0.05 : p.land > 0 ? Math.sin(p.land / 0.22 * Math.PI) * 0.5 : 0; me.rootDy = p.land > 0 ? -0.86 * (1 - Math.cos(me.crouch)) : 0; me.lean = clamp((Math.hypot(p.vx, p.vz) - me.vel) * 0.02, -0.05, 0.08); me.look = G.talkN ? 0 : clamp(angd(Math.PI - p.yaw, p.by), -1, 1) * (mv ? 0.3 : 0.7); me.lookP = mv ? 0 : clamp(-p.pitch - 0.1, -0.3, 0.4) * 0.6;
@@ -3098,7 +3267,7 @@ function follow(dt) {
   const p = G.p, C = CAM, eye = p.seat ? 1.12 : p.pray ? 1.2 : 1.5; const k = 1 - Math.exp(-dt * 14); if (!C.init || Math.hypot(C.px - p.x, C.pz - p.z) > 4) { C.px = p.x; C.pz = p.z; C.py = p.fy + p.y + eye; C.init = true; } C.px += (p.x - C.px) * k; C.pz += (p.z - C.pz) * k; C.py += (p.fy + p.y * 0.7 + eye - C.py) * (1 - Math.exp(-dt * 9));
   const cp = Math.cos(p.pitch), sp = Math.sin(p.pitch), fx = Math.sin(p.yaw), fz = -Math.cos(p.yaw), rx = Math.cos(p.yaw), rz = Math.sin(p.yaw);
   if (G.view === 1) return { x: p.x + Math.sin(p.by) * 0.1, y: p.fy + p.y + (p.seat ? 1.16 : 1.62) * G.me.h, z: p.z + Math.cos(p.by) * 0.1, yaw: p.yaw, pitch: p.pitch, fov: G.fov };
-  const want = p.seat ? 2.1 : FB.match ? 4.2 : isIndoorP() ? 2.3 : 2.9, side = p.seat ? 0.35 : 0.42, up = 0.12; let free = want; const n = 14; for (let i = 1; i <= n; i++) { const t = i / n * want, s = Math.min(1, t / 0.8) * side; if (blocked(C.px - fx * cp * t + rx * s, C.pz - fz * cp * t + rz * s, 0.16, true)) { free = Math.max(0.35, t - want / n); break; } }
+  const want = p.seat ? 2.1 : FB.match ? vbOn() ? 4.9 : 4.2 : isIndoorP() ? 2.3 : 2.9, side = p.seat ? 0.35 : 0.42, up = 0.12; let free = want; const n = 14; for (let i = 1; i <= n; i++) { const t = i / n * want, s = Math.min(1, t / 0.8) * side; if (blocked(C.px - fx * cp * t + rx * s, C.pz - fz * cp * t + rz * s, 0.16, true)) { free = Math.max(0.35, t - want / n); break; } }
   C.d += (free - C.d) * Math.min(1, dt * (free < C.d ? 18 : 3.2)); const t = C.d, s = Math.min(1, t / 0.8) * side; let x = C.px - fx * cp * t + rx * s, z = C.pz - fz * cp * t + rz * s, y = C.py + up - sp * t; const gy = floorY(x, z); y = Math.max(y, gy + 0.22); if (isIndoorP()) y = Math.min(y, p.fy + 3.35);
   return { x, y, z, yaw: p.yaw, pitch: p.pitch, fov: G.fov };
 }
@@ -3139,8 +3308,8 @@ function emitScene(cam, dt) {
   }
   const cap = [60, 120, 190, 240][R.quality]; if (L.length > cap) { L.sort((a, b) => a[0] - b[0]); L.length = cap; } for (const [d, n, main, sh] of L) { const e = d / zoom; n.near = e < NEAR_[R.quality]; drawChar(n, t, e < Q.lod[0] ? 0 : e < Q.lod[1] ? 1 : 2, dt, main, sh); }
   if (G.state === 'select' || G.state === 'title') { for (const c of G.selC || []) if (c.show) drawChar(c, t, 0, dt, true, true); } else if (G.me && G.state !== 'title') { const vis = G.view === 3 ? CAM.d > 0.6 || G.cine > 0.4 : false; drawChar(G.me, t, 0, dt, vis, true); }
-  const b = FB.ball; M4.ident(_m); M4.translate(_m, b.x, b.y, b.z); M4.rotY(_m, Math.atan2(b.vx, b.vz) || 0); M4.rotX(_m, b.spin); M4.scale(_m, FB.BR * 2, FB.BR * 2, FB.BR * 2); put(PR.ball, _m, 1, 1, 1, 0); storyDraw();
-  const g = W.gate, k = g.leaf / 3.2; for (const [h, a] of [[g.hingeE, G.gateA], [g.hingeW, 0]]) { M4.ident(_m); M4.translate(_m, h[0], 0.08, h[2]); M4.rotY(_m, a); M4.scale(_m, k, 0.95, 1); M4.translate(_m, (h === g.hingeE ? 1 : 1) * -1.6 * (h === g.hingeE ? 1 : -1), 0, 0); put(PR.gate, _m, 1, 1, 1, 0); }
+  if (vbOn()) { if (Math.hypot(cam.x - PITCH.x, cam.z - PITCH.z) < 110) vbDraw(); } else { const b = FB.ball; M4.ident(_m); M4.translate(_m, b.x, b.y, b.z); M4.rotY(_m, Math.atan2(b.vx, b.vz) || 0); M4.rotX(_m, b.spin); M4.scale(_m, FB.BR * 2, FB.BR * 2, FB.BR * 2); put(PR.ball, _m, 1, 1, 1, 0); } storyDraw();
+  const g = W.gate, k = g.leaf / 3.2; for (const [h, a] of [[g.hingeE, GATES[0].a], [g.hingeW, GATES[1].a]]) { M4.ident(_m); M4.translate(_m, h[0], 0.08, h[2]); M4.rotY(_m, a); M4.scale(_m, k, 0.95, 1); M4.translate(_m, (h === g.hingeE ? 1 : 1) * -1.6 * (h === g.hingeE ? 1 : -1), 0, 0); put(PR.gate, _m, 1, 1, 1, 0); }
   for (const d of W.doors) { if (!d.vis || !R.sphIn(P, d.x, d.y + 1.2, d.z, 2, 5) && Math.hypot(d.x - cam.x, d.z - cam.z) > 12) continue; M4.ident(_m); M4.translate(_m, d.x, d.y, d.z); M4.rotY(_m, d.yaw + (d.s < 0 ? -1 : 1) * d.a * (d.dir || 1)); M4.scale(_m, d.glass ? d.w : d.w / 1.185, d.glass ? d.h / 2.4 : d.h / 2.355, 1); put(d.glass ? PR.doorG : PR.doorW, _m, 1, 1, 1, d.ind); }
   const rs = W.rooms; for (const r of rs) r.d = Math.hypot(r.p[0] - cam.x, r.p[2] - cam.z); const near = rs.slice().sort((a, b2) => a.d - b2.d); for (let i = 0; i < 4; i++) { const r = near[i]; R.pl.set([r.p[0], r.p[1], r.p[2], r.r], i * 4); R.plc.set([0.92, 0.87, 0.78], i * 3); }
   let room = null; for (const r of rs) { const dx = cam.x - r.c[0], dz = cam.z - r.c[2], c = Math.cos(r.yaw), s = Math.sin(r.yaw), lx = dx * c - dz * s, lz = dx * s + dz * c; if (Math.abs(lx) < r.h[0] + 0.4 && Math.abs(lz) < r.h[2] + 0.4) { room = r.box || (r.box = { p: r.pr, c: r.c, h: r.h, yaw: r.yaw }); break; } } if (room || !R.room) R.room = room || R.room; else if (R.room && Math.hypot(cam.x - R.room.c[0], cam.z - R.room.c[2]) > 45) R.room = null;
@@ -3149,8 +3318,8 @@ function emitScene(cam, dt) {
 function hudUpdate(dt) {
   const p = G.p, cv = $('gl'), Wd = cv.clientWidth, Hd = cv.clientHeight; G.hudT = (G.hudT || 0) + dt; const slow = G.hudT > 0.12; if (slow) G.hudT = 0;
   if (slow) { $('clock').textContent = fmtTime(G.time); $('money').textContent = G.money + ' ج'; $('fr').textContent = G.friends; $('en').style.width = G.energy + '%'; $('en').style.background = G.energy < 20 ? '#e0452f' : '#58b443'; drawMini(); if (AU.crowd && AU.ctx) { let c = 0; for (const n of G.npcs) if (n.dist < 12) c++; AU.crowd.gain.setTargetAtTime(Math.min(0.03, c * 0.0014), AU.ctx.currentTime, 0.6); if (!isIndoorP() && Math.random() < 0.02) AU.bird(); } }
-  let pr = ''; if (G.state === 'play' && !G.dlg && !G.busy && !G.phone && !G.paused) { const ma = musAct(); if (p.seat) pr = gx('{قوم|قومي} من مكانك'); else if (p.pray) pr = ''; else if (ma) pr = gx(ma); else if (bookNear()) pr = gx('{خد|خدي} الكشكول'); else if (G.target) pr = gx('{كلّم|كلّمي} ') + (G.target.label || G.target.name); else if (nearSeatCached()) pr = gx('{اقعد|اقعدي} هنا'); else if (Math.hypot(FB.ball.x - p.x, FB.ball.z - p.z) < 1.9) pr = gx('@{شوط|شوطي} الكورة'); }
-  const pe = $('prompt'); if (pr !== G.lastPr) { G.lastPr = pr; if (pr) { const click = pr[0] === '@'; pe.innerHTML = `<b>${G.touch ? (click ? '⚽' : '👆') : click ? 'كليك' : 'E'}</b><span></span>`; pe.lastChild.textContent = click ? pr.slice(1) : pr; pe.classList.add('on'); } else pe.classList.remove('on'); }
+  let pr = ''; if (G.state === 'play' && !G.dlg && !G.busy && !G.phone && !G.paused) { const ma = musAct(); if (p.seat) pr = gx('{قوم|قومي} من مكانك'); else if (p.pray) pr = ''; else if (ma) pr = gx(ma); else if (bookNear()) pr = gx('{خد|خدي} الكشكول'); else if (G.target) pr = gx('{كلّم|كلّمي} ') + (G.target.label || G.target.name); else if (nearSeatCached()) pr = gx('{اقعد|اقعدي} هنا'); else if (vbOn() ? vbNear() : Math.hypot(FB.ball.x - p.x, FB.ball.z - p.z) < 1.9) pr = gx('@{شوط|اضربي} الكورة'); }
+  const pe = $('prompt'); if (pr !== G.lastPr) { G.lastPr = pr; if (pr) { const click = pr[0] === '@'; pe.innerHTML = `<b>${G.touch ? (click ? vbOn() ? '🏐' : '⚽' : '👆') : click ? 'كليك' : 'E'}</b><span></span>`; pe.lastChild.textContent = click ? pr.slice(1) : pr; pe.classList.add('on'); } else pe.classList.remove('on'); }
   const mk = $('marker'), Q = QUESTS[G.quest];
   if (Q && G.state === 'play' && !G.phone && G.cine < 0.3) {
     const t = Q.pos(), s = R.project(t[0], floorY(t[0], t[2]) + (Math.hypot(t[0] - p.x, t[2] - p.z) < 13.5 && G.npcs.some(n => n.tagAlways && n.vis && Math.hypot(n.x - t[0], n.z - t[2]) < 0.6) ? 2.62 : 2.35), t[2]); let sx = s[0], sy = s[1]; const d = Math.hypot(t[0] - p.x, t[2] - p.z); if (s[2] <= 0) { sx = -sx; sy = -sy; const k = 1 / Math.max(Math.abs(sx), Math.abs(sy), 1e-3); sx *= k; sy = Math.min(sy * k, 0.6); }
@@ -3261,7 +3430,7 @@ function initTouch() {
       else { const r = (el.requestFullscreen || el.webkitRequestFullscreen).call(el); if (r && r.then) r.then(() => { try { const o = screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape'); if (o && o.catch) o.catch(e => note('full screen', e)); } catch (er) { note('full screen', er); } }).catch(e => note('full screen', e)); }
     } catch (er) { note('browser', er); }
   });
-  $('prompt').addEventListener('pointerdown', e => { if (!G.touch) return; e.preventDefault(); e.stopPropagation(); const t = $('prompt').textContent; if (t.indexOf('شوط') >= 0) humanShoot(); else interact(); });
+  $('prompt').addEventListener('pointerdown', e => { if (!G.touch) return; e.preventDefault(); e.stopPropagation(); if ((G.lastPr || '')[0] === '@') humanShoot(); else interact(); });
   $('dialog').addEventListener('click', () => { if (G.dlg && !G.dlg.opts) pickDlg(0); });
   $('pclose').addEventListener('click', e => { e.stopPropagation(); closePhone(); });
   $('rotok').onclick = () => { G.rotOk = true; checkRotate(); };
@@ -3295,14 +3464,18 @@ function screenOn(id) { for (const s of SCREENS) $(s).classList.toggle('on', s =
 function openSettings(back) { G.setBack = back; for (const s of SCREENS) $(s).classList.toggle('on', s === 'settings'); }
 function pauseGame(on) { if (G.state !== 'play') return; if (on && (G.phone || G.paused)) return; G.paused = on; for (const s of SCREENS) $(s).classList.toggle('on', on && s === 'pause'); if (on) exitLock(); else if (!G.touch) reqLock(); G.keys = {}; }
 
+/* the fixed texts of the page, in the words of the player who is playing */
+const SEXT = [['#bKick', '⚽<small>شوط</small>', '🏐<small>اضربي</small>'], ['#pp3 .pnote', 'الأحمر: إنت · الأصفر: مهمتك الحالية', 'الأحمر: إنتي · الأصفر: مهمتك الحالية'], ['#rotate p', 'لف الموبايل بالعرض عشان تلعب أحسن', 'لفّي الموبايل بالعرض عشان تلعبي أحسن'], ['#rotok', 'كمّل كده', 'كمّلي كده'], ['#presume', 'كمّل اللعب', 'كمّلي اللعب'], ['#pwear', 'غيّر لبسك وشكلك', 'غيّري لبسك وشكلك'], ['#pexit', 'اخرج للقايمة الرئيسية', 'اخرجي للقايمة الرئيسية'], ['#bye h2', 'تقدر تقفل الصفحة دلوقتي', 'تقدري تقفلي الصفحة دلوقتي'], ['#byeback', 'ارجع للعبة', 'ارجعي للعبة'], ['#free', 'كمّل تجوال حر', 'كمّلي تجوال حر'], ['.endcredit .clinks div', 'لو اللعبة عجبتك تابع خالد عبدالله:', 'لو اللعبة عجبتك تابعي خالد عبدالله:'], ['#joyhint span', 'حرّك', 'حرّكي'], ['#lookhint', 'اسحب هنا عشان تبص ↔', 'اسحبي هنا عشان تبصي ↔'], ['#lockhint', 'اضغط كليك على الشاشة عشان تلف بالماوس — أو اسحب بالماوس وإنت داس كليك · الأسهم ← → بتلف برضه', 'اضغطي كليك على الشاشة عشان تلفّي بالماوس — أو اسحبي بالماوس وإنتي دايسة كليك · الأسهم ← → بتلف برضه']];
+function sexUI() { const f = G.sex === 'f'; for (const [q, m, w] of SEXT) { const e = document.querySelector(q); if (e) e.innerHTML = f ? w : m; } for (const d of document.querySelectorAll('#help div')) { const t = d.firstChild; if (t && t.nodeType === 3 && /^كليك شمال/.test(t.textContent)) t.textContent = f ? 'كليك شمال: ضرب كورة الفولي — ' : 'كليك شمال: شوط الكورة — '; } }
+
 /* ---------- boot ---------- */
 function startGame() {
   if (G.state !== 'select' || !G.sex) return; const nm = $('pname').value.trim(); G.name = nm ? nm.slice(0, 18) : G.sex === 'f' ? 'مريم' : 'أحمد';
   store('est_char2', JSON.stringify({ s: G.sex, c: CFG, n: nm, d: G.dept.id })); dropChar(G.me); G.me = mkPlayer(G.sex, CFG[G.sex]); G.sid = '2' + String(26000 + ((Math.random() * 8999) | 0));
   $('cname').textContent = G.name; $('cdept').textContent = G.dept.name; $('cid').textContent = G.sid; const qc = $('cqr'), qx = qc.getContext('2d'); qx.clearRect(0, 0, 96, 96); carnetQR(qx, 6, 6, 84, parseInt(G.sid, 10)); portrait();
-  G.p.pray = null; musReset(); G.t0 = G.t; G.qL = undefined; spawnNPCs(); (G.selC || []).forEach(dropChar); G.selC = null; const s = W.poi.spawn, p = G.p; p.x = s[0]; p.z = s[2]; p.yaw = -0.08; p.by = Math.PI + 0.08; p.pitch = -0.06; CAM.init = false; G.gateA = 0; G.gateOpen = false; G.gateCall = G.gateBusy = undefined; W.gateCols[0].off = false;
-  R.dof = [0, 0, 0, 1]; G.state = 'play'; screenOn(null); $('hud').classList.add('on'); setQuestUI(); AU.init(); if (!G.touch) reqLock(); R.probeDirty = 1;
-  toast(G.touch ? 'العصاية الشمال للحركة · اسحب يمين الشاشة عشان تبص · الزراير للتفاعل' : 'WASD للحركة · الماوس للكاميرا · E للتفاعل · Shift للجري · F الموبايل · V الكاميرا'); checkRotate(); setTimeout(() => toast('🎮 تم بناء هذه اللعبة بواسطة خالد عبدالله', 'credit'), 2600); G.perf = { t: -3, n: 0, drops: 0, up: 0 };
+  G.p.pray = null; musReset(); G.t0 = G.t; G.qL = undefined; spawnNPCs(); (G.selC || []).forEach(dropChar); G.selC = null; const s = W.poi.spawn, p = G.p; p.x = s[0]; p.z = s[2]; p.yaw = -0.08; p.by = Math.PI + 0.08; p.pitch = -0.06; CAM.init = false; gateReset();
+  sexUI(); R.dof = [0, 0, 0, 1]; G.state = 'play'; screenOn(null); $('hud').classList.add('on'); setQuestUI(); AU.init(); if (!G.touch) reqLock(); R.probeDirty = 1;
+  toast(G.touch ? 'العصاية الشمال للحركة · {اسحب|اسحبي} يمين الشاشة عشان {تبص|تبصي} · الزراير للتفاعل' : 'WASD للحركة · الماوس للكاميرا · E للتفاعل · Shift للجري · F الموبايل · V الكاميرا'); checkRotate(); setTimeout(() => toast('🎮 تم بناء هذه اللعبة بواسطة خالد عبدالله', 'credit'), 2600); G.perf = { t: -3, n: 0, drops: 0, up: 0 };
 }
 /* photo for the student card, taken from the chosen character */
 function portrait() {
@@ -3357,8 +3530,8 @@ async function boot() {
   document.addEventListener('mousemove', e => { if (G.locked || G.drag) { G.mdx += e.movementX || 0; G.mdy += e.movementY || 0; } }); cv.addEventListener('mousedown', e => { if (G.touch || G.state !== 'play' || G.paused) return; AU.init(); if (G.phone === 6) { folOutside(); if (G.phone === 6) return; } if (!G.locked) { G.drag = true; reqLock(); } if (e.button === 0 && !G.dlg && !G.phone && !G.busy) humanShoot(); }); addEventListener('mouseup', () => { G.drag = false; }); cv.addEventListener('contextmenu', e => e.preventDefault());
   cv.addEventListener('pointerdown', e => { if (G.state === 'select') { SEL.drag = { id: e.pointerId, x: e.clientX, x0: e.clientX, t: performance.now() }; selDown(e); AU.init(); } }); addEventListener('pointermove', e => { if (G.state === 'select') selMove(e); }); addEventListener('pointercancel', selUp); addEventListener('pointerup', e => { selUp(e); const d = SEL.drag; if (!d || d.id !== e.pointerId) return; SEL.drag = null; if (G.state === 'select' && Math.abs(e.clientX - d.x0) < 7 && performance.now() - d.t < 500) { let b = null, bd = 1e9; for (const c of G.selC) { const s = R.project(c.x, 1, c.z), x = (s[0] * 0.5 + 0.5) * innerWidth, q = Math.abs(x - e.clientX); if (q < bd) { bd = q; b = c.sexKey; } } if (b && bd < innerWidth * 0.16 && !G.sex) pickSex(b); } });
   const auto = qs.get('auto'); if (auto) { G.devOk = true; setMode(qs.get('mode') || G.recMode); } else { setMode(store('est_mode') || G.recMode); } if (qs.get('quality')) applyQuality(+qs.get('quality')); if (qs.get('still')) R.still = true;
-  spawnNPCs(); G.gateA = 0; if (!auto && !qs.get('quality')) autoTune(); $('load').classList.add('out'); setTimeout(() => { $('load').style.display = 'none'; }, 700); if (!auto) showDevice();
-  if (auto) { openSelect(); G.dept = DEPTS.find(d => d.id === auto) || DEPTS[0]; G.sex = qs.get('sex') || 'm'; if (qs.get('look')) { CFG[G.sex].w = cleanW(G.sex, LOOKS[G.sex][+qs.get('look') % 6].w); CFG[G.sex].face = +qs.get('look') % 7; } startGame(); if (qs.get('q')) { G.quest = +qs.get('q'); if (G.quest > 0) { W.gateCols[0].off = true; G.flags.inside = true; G.gateOpen = true; } setQuestUI(); } if (qs.get('time')) G.time = +qs.get('time'); if (qs.get('cam')) { const a = qs.get('cam').split(',').map(Number); G.p.x = a[0]; G.p.z = a[1]; G.p.yaw = (a[2] || 0) * DEG; G.p.by = Math.PI - G.p.yaw; G.p.pitch = (a[3] || 0) * DEG; } if (qs.get('freeze')) G.clockRun = false; if (qs.get('fast')) G.simN = +qs.get('fast'); }
+  spawnNPCs(); gateReset(); if (!auto && !qs.get('quality')) autoTune(); $('load').classList.add('out'); setTimeout(() => { $('load').style.display = 'none'; }, 700); if (!auto) showDevice();
+  if (auto) { openSelect(); G.dept = DEPTS.find(d => d.id === auto) || DEPTS[0]; G.sex = qs.get('sex') || 'm'; if (qs.get('look')) { CFG[G.sex].w = cleanW(G.sex, LOOKS[G.sex][+qs.get('look') % 6].w); CFG[G.sex].face = +qs.get('look') % 7; } startGame(); if (qs.get('q')) { G.quest = +qs.get('q'); if (G.quest > 0) { W.gateCols[gateOf()].off = true; G.flags.inside = true; G.gateOpen = true; } setQuestUI(); } if (qs.get('time')) G.time = +qs.get('time'); if (qs.get('cam')) { const a = qs.get('cam').split(',').map(Number); G.p.x = a[0]; G.p.z = a[1]; G.p.yaw = (a[2] || 0) * DEG; G.p.by = Math.PI - G.p.yaw; G.p.pitch = (a[3] || 0) * DEG; } if (qs.get('freeze')) G.clockRun = false; if (qs.get('fast')) G.simN = +qs.get('fast'); }
   window.READY = 1; if (!qs.get('manual')) requestAnimationFrame(loop);
 }
 function cv2logo(w, h, s, ink) { const c = cv(w, h); drawLogo(c.getContext('2d'), w / 2, h * 0.46, s, ink); return c.toDataURL(); }
